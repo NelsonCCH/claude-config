@@ -9,7 +9,8 @@ Checks, in the session's working directory:
    python, deno, bun, godot, ...). Other projects' background processes (e.g. Wyze) never match.
 2. New untracked files in the git repo, created since the session started (stray scratch files belong in the
    scratchpad; files that belong to the work should be committed).
-3. Code files in the project edited in this turn with no test, lint or type-check command run after the last edit.
+3. Commits made this session in a repo with a STATUS.md that was not updated (see the project-method skill).
+4. Code files in the project edited in this turn with no test, lint or type-check command run after the last edit.
 Off switch: env CLAUDE_STOP_CHECK=0.
 """
 import json
@@ -97,6 +98,23 @@ def new_untracked(cwd: Path, since: float) -> list[str]:
     return found
 
 
+def status_not_updated(cwd: Path, since: float) -> bool:
+    """True when this session committed in a repo that has a STATUS.md but never touched it (project-method skill)."""
+    def git(*args: str) -> str:
+        r = subprocess.run(["git", "-C", str(cwd), *args], capture_output=True, text=True, encoding="utf-8",
+                           errors="replace", timeout=30)
+        return r.stdout.strip() if r.returncode == 0 else ""
+    root = git("rev-parse", "--show-toplevel")
+    if not root or not (Path(root) / "STATUS.md").is_file():
+        return False
+    commits = git("log", f"--since=@{int(since)}", "--format=%H")
+    if not commits:
+        return False
+    touched = git("log", f"--since=@{int(since)}", "--format=", "--name-only", "--", "STATUS.md")
+    dirty = git("status", "--porcelain", "--", "STATUS.md")
+    return not touched and not dirty
+
+
 def is_prompt(row: dict) -> bool:
     if row.get("type") != "user" or row.get("isMeta"):
         return False
@@ -144,7 +162,11 @@ def main() -> None:
         sections.append("Processes still running from this project (stop them unless Nelson asked to keep them; "
                         "if kept, say so and how to stop them):\n" + "\n".join(f"- {p}" for p in procs[:MAX_ITEMS]))
     if transcript.is_file():
-        files = new_untracked(cwd, session_start(transcript))
+        start = session_start(transcript)
+        if status_not_updated(cwd, start):
+            sections.append("This session made commits but STATUS.md was not updated. Rewrite it (where we are, next "
+                            "three steps, open questions) and commit, or say why the status did not change.")
+        files = new_untracked(cwd, start)
         if files:
             sections.append("New untracked files since this session started (commit them if they belong to the work, "
                             "delete them if they are scratch; if another session made them, leave them and say so):\n" + "\n".join(f"- {f}" for f in files[:MAX_ITEMS]))

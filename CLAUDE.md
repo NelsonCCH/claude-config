@@ -106,12 +106,8 @@ that only grow. So:
 ## New project: decide the development method first (his rule, 2026-11-29)
 
 Before any code in a new project or large feature, **open the method discussion yourself**; Nelson will not remember
-to ask. Settle with him: goal and end user, what "good" means, how he reviews (he does not read code), cost of being
-wrong, size and life span, budget. Size rigour per part, not per project (strict where harm is real, such as data and
-content; light elsewhere). Write it as one page in the project's `AGENTS.md`/`CLAUDE.md` with a not-building list, and
-get his approval; only his decisions go into that page. Plan the thinnest end-to-end version the real user can try
-early; until real use, "theoretically complete" is not a target. Background: vault notes `Knowledge/AI & Technology/Concepts/AI-Led Development Method.md` and
-`AI-Led Development - Over-Engineering and Drift.md`.
+to ask. Load the `project-method` skill: you guide him down the decision tree from idea to code, one layer at a time,
+choosing the method per project. It also covers keeping status and decisions current across sessions.
 
 ## Personal knowledge vault — consult it, and keep it current
 

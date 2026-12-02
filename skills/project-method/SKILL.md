@@ -19,7 +19,7 @@ The root is the idea; each layer down is more specific; the leaves are functions
 | Layer | Decides | Writes to | Good enough when |
 |---|---|---|---|
 | 0 Idea | Worth exploring? | nothing yet | Nelson can say who would use it and why |
-| 1 Intent | User, problem, what success looks like, non-goals, budget, life span, cost of being wrong, riskiest assumptions | `BRIEF.md` (Chinese, one page) | Every line is answered or marked as an assumption |
+| 1 Intent | User, problem, what success looks like, non-goals, budget, life span, cost of being wrong, riskiest assumptions | `BRIEF.md` (Chinese, short, full plain sentences) | Every line is answered or marked as an assumption |
 | 2 Approach | How we work: the method mix, what to prove first, how Nelson reviews, rigour per part | `AGENTS.md` "How we work" (about 30 lines) | The riskiest assumptions each have a plan: a prototype or "accept and move on" |
 | 3 Scope | First version a real user can try; not-building list | `SPEC.md` | Each line is one behaviour in plain words with one or two concrete examples; Nelson kept or dropped every line |
 | 4 Shape | Platform, data, structure, main tools | `ARCHITECTURE.md` (1-2 pages) | The first version can be built without a new big choice |

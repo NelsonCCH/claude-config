@@ -19,7 +19,7 @@ Nelson does not know these exist; raise the ones that apply, skip the rest out l
 - Who the real user is and when they first see something working.
 - The riskiest assumptions, and which get a prototype.
 - Planning horizon: how far ahead to plan in detail.
-- How Nelson reviews each step (demo, sample, screenshot, one-page decision list).
+- How Nelson reviews each step (demo, sample, screenshot, short decision list in plain sentences).
 - Where harm is real (data loss, wrong content to people, money, privacy) and the rigour for those parts only.
 - Platform and hosting, and whether something he already built can be reused (his projects index).
 - Data: where it lives, what must never be lost, backups.
@@ -81,4 +81,4 @@ feature needs one.
 ## How Nelson reviews
 
 He does not read code or long documents. He reviews by seeing the thing: a demo, a sample output, a screenshot, a
-one-page list of decisions. Plan every step to end in one of those.
+short list of decisions in plain sentences. Plan every step to end in one of those.

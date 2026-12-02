@@ -11,7 +11,7 @@ All at the repo root except research and spikes. Each starts with one line: purp
 | File | Holds | Rules |
 |---|---|---|
 | `AGENTS.md` | How we work (method, rigour, review), project rules, the must-read index | Under about 100 lines. No status, no changelog. Loaded by the harness every session |
-| `BRIEF.md` | Problem, user, success, non-goals, constraints, riskiest assumptions | One page, Chinese (Nelson reads it). Marked "direction, not spec" |
+| `BRIEF.md` | Problem, user, success, non-goals, constraints, riskiest assumptions | Short, Chinese, full plain sentences with no unexplained terms (Nelson reads it). Marked "direction, not spec" |
 | `SPEC.md` | One line per behaviour the user sees, each with one or two concrete examples and a status (`todo` / `passes`); the not-building list | Chinese (Nelson keeps or drops lines). The examples become acceptance tests. Only the current version in detail |
 | `ARCHITECTURE.md` | Components, data, main tools, and why | 1-2 pages, English |
 | `DECISIONS.md` | Date, layer, decision, reason; one or two lines each | Append only. A reversed decision is struck through with the new one below |

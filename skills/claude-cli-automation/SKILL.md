@@ -1,0 +1,70 @@
+---
+name: claude-cli-automation
+description: How to call Claude programmatically on Nelson's machine through the local `claude` CLI on his Max subscription instead of the paid Anthropic API - the subprocess pattern, flags, failure modes (session/rate limits, auth, turn limits), CLI-primary/API-fallback architecture and the reference implementation to copy. Use whenever a project, script, pipeline or app on this machine needs to call Claude/an LLM from code, batch-process items with Claude, or choose between the CLI and the API.
+---
+
+# Use the local `claude` CLI for cheap automation (Max subscription)
+
+When building any project on this machine that calls Claude programmatically, **default to subprocess'ing the local `claude` CLI** instead of the Anthropic API. The user's Max subscription covers CLI calls (effectively free at the margin); the API costs real money. Treat the API as a paid fallback only.
+
+## When this applies
+- Project runs on this machine (CI runners, Docker containers, and remote servers won't have the user's Max session and need the API path)
+- Auth already done once: `~/.claude/` holds the persisted session — no env vars, no API key needed
+- Workload fits within Max session windows (~5h rolling). When the window is exhausted the CLI returns errors like `"session limit"` / `"resets 4am"` and you must wait or fall back to API
+
+## Minimal Python pattern
+```python
+import subprocess, json
+
+def run_claude(prompt: str, model: str = "sonnet", effort: str = "medium",
+               max_turns: int = 1, allowed_tools: list[str] | None = None,
+               cwd: str | None = None, timeout: int = 600) -> dict:
+    cmd = ["claude", "--print", "--output-format", "json",
+           "--model", model, "--effort", effort,
+           "--no-session-persistence"]
+    if max_turns > 0:
+        cmd += ["--max-turns", str(max_turns)]
+    if allowed_tools:
+        cmd += ["--allowedTools", ",".join(allowed_tools)]
+
+    proc = subprocess.run(cmd, input=prompt, capture_output=True,
+                          text=True, encoding="utf-8", cwd=cwd, timeout=timeout)
+    if proc.returncode != 0:
+        return {"success": False, "error": (proc.stderr or proc.stdout)[:500]}
+
+    data = json.loads(proc.stdout)
+    if data.get("is_error"):
+        return {"success": False, "error": data.get("result", "")}
+    usage = data.get("usage", {})
+    return {
+        "success": True,
+        "output": data.get("result", ""),
+        "input_tokens": usage.get("input_tokens", 0),
+        "output_tokens": usage.get("output_tokens", 0),
+        "cost_usd": data.get("total_cost_usd", 0.0),  # absorbed by Max plan, not billed
+        "num_turns": data.get("num_turns", 1),
+    }
+```
+
+## Flag reference
+- `--print` — non-interactive, prompt from stdin → response on stdout
+- `--output-format json` — emits `{result, usage, total_cost_usd, is_error, num_turns, ...}`; always prefer over `text` so you get token counts
+- `--model` — use the **family aliases** `sonnet` (default), `haiku` (fast/cheap), `opus` (deepest). They resolve to the newest model of each family, so scripts follow new releases without edits (his call, 2026-09-22: "just go with the latest one"). Never pin a dated ID like `claude-sonnet-4-6` in automation. Aliases work for the CLI only; the API path needs a real ID, so look it up at build time rather than copying one from memory
+- `--effort low|medium|high|max` — reasoning depth
+- `--max-turns N` — cap agentic tool turns (1 = single-shot, 0 = unlimited)
+- `--allowedTools Read,Write,Bash,WebSearch,...` — pre-approve tools for non-interactive runs
+- `--no-session-persistence` — don't write to `~/.claude/sessions/` (cleaner for automation)
+- `--bare` — **do NOT use for Max-subscription work**: it skips `.claude` config and switches to API-key auth, defeating the whole point
+
+## Failure modes to handle
+- **Session / rate limit**: stderr or JSON contains `"session limit"`, `"rate limit"`, `"hit your limit"`, `"resets 4am"`. Retryable later, not now — surface to the user or fall back to API.
+- **Auth failure**: JSON `is_error: true` with `"not logged in"` → user must run `claude` interactively once to re-auth.
+- **Turn limit hit**: stdout starts with `"Error: Reached max turns"` → bump `--max-turns` or partition the work.
+- **CLI not on PATH**: `FileNotFoundError` on Popen → install Claude Code (https://claude.ai/code).
+- **Multi-turn token under-reporting**: in agentic sessions (`--max-turns 0`), `usage.{input,output}_tokens` may report only the *last* turn while `total_cost_usd` reflects the whole session. If `cost_usd > 0.01` but tokens look tiny, reverse-estimate from cost.
+
+## Architecture: CLI-primary, API-fallback
+For production-quality automation, write a single `run(prompt, model, ...) -> Result` interface that tries CLI first and falls back to the Anthropic SDK (`anthropic.Anthropic().messages.stream(...)`) only on session/rate-limit errors. Same prompt, same model IDs — only auth and cost differ.
+
+## Reference implementation
+The Agentic Research Firm project at `~/Documents/GitHub/Agentic-Research-Firm/scripts/execution_backend.py` has a battle-tested implementation of this pattern (`CLIBackend`, `APIBackend`, `FallbackBackend`) with heartbeats, session-reset-time parsing, partial-cost recovery on mid-run failure, and token-count reverse-estimation for agentic sessions. Copy that file when starting a new project that needs robust Claude automation; don't re-derive it from scratch.

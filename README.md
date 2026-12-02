@@ -10,8 +10,16 @@ noreply address.
   `~/.claude/skills/<name>` is a junction to `skills/<name>` here, so edits made on the PC are edits to this repo.
   Commit and push after each change (Nelson's standing permission, 2026-12-01).
 - **In cloud sessions (claude.ai/code):** the environment's setup script (`cloud-setup.sh`, pasted into the cloud
-  environment settings) clones this repo at the start of every session and copies `CLAUDE.md` and `skills/` into
-  `~/.claude`. If the clone fails, it writes a warning `CLAUDE.md` so the session reports it. Verified 2026-12-01.
+  environment settings) clones this repo at the start of every session and runs `cloud-install.sh`, which copies
+  `CLAUDE.md`, `skills/` and `hooks/` into `~/.claude` and installs the hooks. Only `cloud-setup.sh` is pasted, so
+  changes to anything else need no re-paste. If the clone fails, it writes a warning `CLAUDE.md` so the session reports it. Verified 2026-12-01.
+- **Hooks** (`hooks/`): rules enforced by machine rather than by memory. `hooks.json` lists them; `install_hooks.py`
+  merges that list into `~/.claude/settings.json` (on the PC `~/.claude/hooks` is a junction to `hooks/`; re-run
+  `python hooks/install_hooks.py python` after changing `hooks.json`). `cloud-install.sh` does the same in the cloud.
+  - `no_heredoc_scripts.py`: blocks code fed to an interpreter through a heredoc.
+  - `strict_typecheck.py`: type-checks each edited file in projects set to strict.
+  - `commit_check.py`: sends back a commit that weakens tests or checks without a `Test-change:` line.
+  - `stop_check.py`: before a turn ends, reminds once about leftover processes, stray new files and untested edits.
 - **Not here:** `game-design` stays in the private repo `Game Design Library` (built from design books; kept out of a
   public repo), so cloud sessions do not have it.
 - Spend logs (`spend_log.jsonl`) written by `ask-chatgpt` and `image-gen` are git-ignored and stay on the PC.

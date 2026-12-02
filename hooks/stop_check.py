@@ -1,0 +1,165 @@
+"""Stop hook: before Claude ends its turn, check for leftovers and for code edited but never tested.
+
+Why (Nelson, 2026-12-02): "clean up after yourself" and "run the tests before saying done" were prose rules agents
+forgot. This makes them mechanical, without trapping the agent: it blocks the stop once with a list; on the retry
+(`stop_hook_active`) it always lets go, so the agent can answer "left running on purpose" or "a typo, no test needed".
+
+Checks, in the session's working directory:
+1. Processes still running whose command line contains the project folder and whose program is a dev runtime (node,
+   python, deno, bun, godot, ...). Other projects' background processes (e.g. Wyze) never match.
+2. New untracked files in the git repo, created since the session started (stray scratch files belong in the
+   scratchpad; files that belong to the work should be committed).
+3. Code files in the project edited in this turn with no test, lint or type-check command run after the last edit.
+Off switch: env CLAUDE_STOP_CHECK=0.
+"""
+import json
+import os
+import re
+import subprocess
+import sys
+from datetime import datetime
+from pathlib import Path
+
+RUNTIMES = re.compile(r"^(node|python\d*(\.\d+)?|pythonw|py|deno|bun|godot.*|java|dotnet|ruby|php|uvicorn|gunicorn|vite|esbuild|wrangler|workerd)(\.exe)?$", re.I)
+CODE_EXT = {".py", ".pyi", ".ts", ".tsx", ".mts", ".cts", ".js", ".jsx", ".mjs", ".cjs", ".gd", ".cs", ".go", ".rs", ".html", ".css", ".vue", ".svelte", ".sql"}
+EDIT_TOOLS = {"Edit", "Write", "MultiEdit", "NotebookEdit"}
+# Substring match on purpose (catches run_tests.py, verify_gate.py): a missed nag costs less than a false one.
+CHECK_CMD = re.compile(r"(test|verify|tsc|mypy|pyright|ruff|eslint|biome|lint|check|cargo|godot|playwright|npm\s+run|pnpm|yarn)", re.I)
+MAX_ITEMS = 10
+
+
+def norm(p: str) -> str:
+    return p.replace("\\", "/").rstrip("/").lower()
+
+
+def processes() -> list[tuple[int, int, str, str]]:
+    """(pid, parent pid, program name, command line) for every process."""
+    rows: list[tuple[int, int, str, str]] = []
+    if os.name == "nt":
+        ps = ("Get-CimInstance Win32_Process | Select-Object ProcessId,ParentProcessId,Name,CommandLine "
+              "| ConvertTo-Json -Compress")
+        r = subprocess.run(["powershell", "-NoProfile", "-NonInteractive", "-Command", ps], capture_output=True, text=True,
+                           encoding="utf-8", errors="replace", timeout=30)
+        for p in json.loads(r.stdout or "[]"):
+            rows.append((int(p["ProcessId"]), int(p["ParentProcessId"] or 0), p["Name"] or "", p["CommandLine"] or ""))
+    else:
+        r = subprocess.run(["ps", "-eo", "pid=,ppid=,comm=,args="], capture_output=True, text=True, timeout=30)
+        for line in r.stdout.splitlines():
+            parts = line.split(None, 3)
+            if len(parts) == 4:
+                rows.append((int(parts[0]), int(parts[1]), parts[2], parts[3]))
+    return rows
+
+
+def leftover_processes(project: str) -> list[str]:
+    rows = processes()
+    parent = {pid: ppid for pid, ppid, _, _ in rows}
+    mine: set[int] = set()
+    pid = os.getpid()
+    while pid and pid not in mine:  # this hook and the Claude process tree above it
+        mine.add(pid)
+        pid = parent.get(pid, 0)
+    found = []
+    for pid, _, name, cmd in rows:
+        if pid in mine or not RUNTIMES.match(Path(name).name) or project not in norm(cmd):
+            continue
+        cmd = cmd.strip()
+        found.append(f"pid {pid} {name}: {cmd if len(cmd) <= 160 else '...' + cmd[-157:]}")  # the tail names the script
+    return found
+
+
+def session_start(transcript: Path) -> float:
+    with transcript.open(encoding="utf-8") as f:
+        for line in f:
+            stamp = json.loads(line).get("timestamp")
+            if stamp:
+                return datetime.fromisoformat(stamp.replace("Z", "+00:00")).timestamp()
+    return transcript.stat().st_mtime
+
+
+def new_untracked(cwd: Path, since: float) -> list[str]:
+    r = subprocess.run(["git", "-C", str(cwd), "status", "--porcelain", "--untracked-files=all"], capture_output=True,
+                       text=True, encoding="utf-8", errors="replace", timeout=30)
+    if r.returncode != 0:
+        return []
+    found = []
+    for line in r.stdout.splitlines():
+        if line.startswith("?? "):
+            rel = line[3:].strip('"')
+            p = cwd / rel
+            try:
+                if p.stat().st_mtime >= since:
+                    found.append(rel)
+            except OSError:
+                continue
+    return found
+
+
+def is_prompt(row: dict) -> bool:
+    if row.get("type") != "user" or row.get("isMeta"):
+        return False
+    content = (row.get("message") or {}).get("content")
+    if isinstance(content, str):
+        return True
+    return isinstance(content, list) and any(b.get("type") == "text" for b in content) and not any(
+        b.get("type") == "tool_result" for b in content)
+
+
+def untested_edits(transcript: Path, project: str) -> list[str]:
+    rows = [json.loads(line) for line in transcript.open(encoding="utf-8") if line.strip()]
+    start = max((i for i, r in enumerate(rows) if is_prompt(r)), default=0)
+    edited: list[str] = []
+    for r in rows[start:]:
+        if r.get("type") != "assistant":
+            continue
+        for block in (r.get("message") or {}).get("content") or []:
+            if block.get("type") != "tool_use":
+                continue
+            inp = block.get("input") or {}
+            if block.get("name") in EDIT_TOOLS:
+                fp = inp.get("file_path") or inp.get("notebook_path") or ""
+                if Path(fp).suffix.lower() in CODE_EXT and norm(fp).startswith(project):
+                    edited.append(fp)
+            elif block.get("name") in {"Bash", "PowerShell"} and CHECK_CMD.search(inp.get("command") or ""):
+                edited.clear()  # a check ran after these edits
+    return list(dict.fromkeys(edited))
+
+
+def main() -> None:
+    if os.environ.get("CLAUDE_STOP_CHECK") == "0":
+        return
+    data = json.load(sys.stdin)
+    if data.get("stop_hook_active"):
+        return  # already reminded once this stop; never trap the agent
+    cwd = Path(data.get("cwd") or os.getcwd())
+    project = norm(str(cwd))
+    if project in {norm(str(Path.home())), "", "/"}:
+        return
+    transcript = Path(data.get("transcript_path") or "")
+    sections = []
+    procs = leftover_processes(project)
+    if procs:
+        sections.append("Processes still running from this project (stop them unless Nelson asked to keep them; "
+                        "if kept, say so and how to stop them):\n" + "\n".join(f"- {p}" for p in procs[:MAX_ITEMS]))
+    if transcript.is_file():
+        files = new_untracked(cwd, session_start(transcript))
+        if files:
+            sections.append("New untracked files since this session started (commit them if they belong to the work, "
+                            "delete them if they are scratch; if another session made them, leave them and say so):\n" + "\n".join(f"- {f}" for f in files[:MAX_ITEMS]))
+        edits = untested_edits(transcript, project)
+        if edits:
+            sections.append("Code edited in this turn with no test, lint or type-check run afterwards (run the related "
+                            "checks, or say in your reply why none are needed):\n"
+                            + "\n".join(f"- {e}" for e in edits[:MAX_ITEMS]))
+    if sections:
+        reason = "stop_check hook, before you finish:\n\n" + "\n\n".join(sections) + (
+            "\n\nDeal with these or state plainly in your reply why not. This reminder fires once per stop.")
+        print(json.dumps({"decision": "block", "reason": reason}))
+
+
+if __name__ == "__main__":
+    try:
+        main()
+    except Exception:
+        pass
+    sys.exit(0)

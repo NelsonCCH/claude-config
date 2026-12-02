@@ -1,0 +1,23 @@
+{
+  "PreToolUse": [
+    {
+      "matcher": "Bash|PowerShell",
+      "hooks": [{"type": "command", "command": "PYTHON \"$HOME/.claude/hooks/no_heredoc_scripts.py\"", "shell": "bash", "timeout": 10}]
+    }
+  ],
+  "PostToolUse": [
+    {
+      "matcher": "Edit|Write|MultiEdit",
+      "hooks": [{"type": "command", "command": "PYTHON \"$HOME/.claude/hooks/strict_typecheck.py\"", "shell": "bash", "timeout": 90}]
+    },
+    {
+      "matcher": "Bash|PowerShell",
+      "hooks": [{"type": "command", "command": "PYTHON \"$HOME/.claude/hooks/commit_check.py\"", "shell": "bash", "timeout": 30}]
+    }
+  ],
+  "Stop": [
+    {
+      "hooks": [{"type": "command", "command": "PYTHON \"$HOME/.claude/hooks/stop_check.py\"", "shell": "bash", "timeout": 60}]
+    }
+  ]
+}

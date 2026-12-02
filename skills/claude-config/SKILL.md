@@ -22,7 +22,7 @@ skills. Nothing private goes in: no passwords, keys, tokens, personal data, or m
 | Know-how for one kind of task (coding, design, games, a tool) | a skill |
 | A rule or decision for one project | that project's `AGENTS.md` / `CLAUDE.md` |
 | A fact only useful in one project folder on this PC | memory (per folder; never reaches other projects or the cloud) |
-| A rule a machine can check (blocked command, format) | a hook |
+| A rule a machine can check (blocked command, format, leftovers) | a hook in the repo's `hooks/` (see its `README.md`); a checkable rule kept only as prose counts as not done |
 | Who Nelson is, or knowledge he studied | his vault (never auto-loaded: only for lookups, not for steering) |
 
 Not every lesson earns a place. Add one only if it would change what an agent does next time and the mistake is likely
@@ -48,8 +48,12 @@ trigger or misbehaving: that loop costs far more than a skill of his is worth.
    `New-Item -ItemType Junction -Path "$HOME\.claude\skills\<name>" -Target "C:\Users\Nelson\Documents\GitHub\claude-config\skills\<name>"`
 3. **Retire a skill:** delete its folder and its junction; git history keeps it. Remove pointers to it from other
    skills and `CLAUDE.md` (grep the repo for its name).
-4. Commit and push without asking (Nelson's standing permission for this repo), so the cloud gets it next session.
-5. **Check it triggers** when you wrote or changed a description: in a fresh session (the current one keeps the
+4. **Hooks:** add the script to `hooks/` and its entry to `hooks/hooks.json`, then run
+   `python hooks/install_hooks.py python` on the PC (the cloud installs at session start). Before trusting a hook,
+   break its rule on purpose once and see it fire, and check it stays quiet on a normal case. Hooks must never trap
+   the agent: block once, then let it answer.
+5. Commit and push without asking (Nelson's standing permission for this repo), so the cloud gets it next session.
+6. **Check it triggers** when you wrote or changed a description: in a fresh session (the current one keeps the
    descriptions it started with), give one prompt Nelson would plausibly type and see whether the skill loads. One
    should-trigger and one near-miss should-not-trigger prompt is enough.
-6. Tell Nelson in one or two lines what changed and why.
+7. Tell Nelson in one or two lines what changed and why.

@@ -1,8 +1,8 @@
 #!/bin/bash
 # Setup script for Claude Code cloud environments (claude.ai/code -> environment settings -> setup script).
 # Pulls Nelson's personal Claude config (global CLAUDE.md + skills) into ~/.claude at the start of every cloud session.
-# Cloud sessions can only reach the session's own repo, so the private config repo needs CLAUDE_CONFIG_TOKEN
-# (a fine-grained, read-only token for NelsonCCH/claude-config) in the environment's variables.
+# The repo is public, so no token is needed (cloud sessions can only authenticate to the session's own repo).
+# CLAUDE_CONFIG_TOKEN is used only if the repo is ever made private again.
 # On failure it does not block the session; it writes a warning CLAUDE.md so the agent tells Nelson at once.
 
 REPO="NelsonCCH/claude-config"

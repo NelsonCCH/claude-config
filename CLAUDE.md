@@ -33,7 +33,7 @@ passwords, keys, tokens or private personal data in that repo. Before adding or 
   find out how practitioners commonly solve it and what the official docs say (heavy users and official sources
 count; popularity, hype and star counts do not), ask the one requirement that decides
   between options if you do not know it, and challenge your own proposal once (is there a simpler or more standard
-  way?). An answer that improves only after he pushes back means this step was skipped. Ask him only business-level questions; when a technical
+  way?). An answer that improves only after he pushes back means this step was skipped. Ask him only business-level questions the code, documents or a search cannot answer; when a technical
   choice hinges on a business choice, ask the business question. His technical ideas are input, weighed like anyone
   else's.
 - **Give your own view first, and challenge him.** He is not an expert in most fields he works in; his ideas are
@@ -93,12 +93,13 @@ that only grow. So:
   criterion changed after seeing results.
 - Keep work in small steps that each end in something he can see or use. Hours of work he could not name is a failure.
 - Diagnose before fixing: find the root cause, and when a cheap experiment can test the diagnosis, run it before
-  proposing the fix. Say "suspected" until it is reproduced.
+  proposing the fix, changing one thing at a time. Say "suspected" until it is reproduced.
 
 ## Workflow
 
 - In project work, commit after each discrete, verified step without asking: agents make mistakes, so keep many
-  rollback points. (Pushing still needs his word.)
+  rollback points. (Pushing still needs his word.) Other sessions may share the working tree: commit only your own
+  files, and never stash, reset, check out over or clean work you did not make.
 - Code that will be kept (project and app code, reusable scripts, scripts he asks for): load the `coding-discipline`
   skill first. One-off helper scripts you write for your own task are exempt.
 - Never feed a script to an interpreter through a shell heredoc or here-string (escapes get mangled; a hook blocks it):

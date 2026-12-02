@@ -68,6 +68,11 @@ Do not plan later versions in detail; they get one line in `STATUS.md` until the
   even once?". Each "no, that's wrong" becomes a line.
 - **If Nelson is away,** write the most reasonable reading as assumptions, mark them in `STATUS.md` open questions,
   and keep going rather than stall.
+- **Verify foundation data before building on it.** Data the product rests on (an extracted question bank, imported
+  records) is checked against its source on a sample (counts, boundaries, pairings) first; unverified data is never
+  quoted as fact.
+- **A passing suggestion is not a requirement.** When a remark from Nelson, a reviewer or a document enters a spec,
+  write its scope with it (optional, reference only, applies to what).
 - **A reviewer's new feature is a scope change:** it goes through `SPEC.md` keep-or-drop like any other.
 - **Each fact lives in one file.** No duplicates, translated twins or generated ledgers.
 

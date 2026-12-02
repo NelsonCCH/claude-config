@@ -33,7 +33,7 @@ hook fires, do what it asks or say plainly why not; never work around it.
   subagent, which is not stuck in your line of thought; then stop and report what was tried, the likely cause and the
   options.
 - Broken tooling or environment (an install fails, a browser will not start): one fix attempt, then use the next-best
-  check and state the gap.
+  check and state the gap. When everything is suddenly slow, measure the machine before changing code or budgets.
 - Small issues outside the task that are not worth fixing now go into the project's `BACKLOG.md`, one line each (what,
   where, how bad), so they are not lost. It is not loaded automatically; read it when planning the next piece of work.
 
@@ -47,6 +47,9 @@ hook fires, do what it asks or say plainly why not; never work around it.
 - Follow the cleanest existing pattern for the job, not the nearest one: agents copy what they see. A workaround that
   appears in several places is worth a lint rule.
 - Keep each change small enough to verify and revert on its own.
+- At a trust boundary (what an AI, user or plugin may do), list what is allowed, never what is forbidden.
+- On Windows, background processes start through one shared helper with `CREATE_NO_WINDOW`, so no console window
+  pops up on Nelson's screen. Every tool and test removes its temp folders when it ends, failure included.
 
 ## Fixing bugs: root cause, from first principles
 
@@ -82,7 +85,11 @@ prevents in business terms ("stops a mark being counted twice").
   `pytest-testmon`, or the project's own tiers or markers); run the module's tests before each commit and the full
   suite before a push or a handover.
 - **Output people read** (reports, exports, rendered pages): keep one output Nelson approved and diff each new run
-  against it (golden or approval test); only he approves a change to it.
+  against it (golden or approval test); only he approves a change to it. The evidence is the final output compared
+  with its source, not an intermediate form: a check must be able to see the defect it is trusted to catch.
+- **Hard-coded limits** (ranges, allowed values): first ask whether legitimate inputs break them; where judgment is
+  needed, do not fake it with a table.
+- **Keep the evidence:** save the full output of long or parallel test runs to a file; trim only when reading it.
 - **Existing code without tests:** before changing it, lock its current behaviour with a few characterization tests
   on what users rely on, then change it.
 - Performance work: measure before and after, with real numbers.

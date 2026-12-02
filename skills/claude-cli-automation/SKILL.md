@@ -70,6 +70,9 @@ For production-quality automation, write a single `run(prompt, model, ...) -> Re
 Nelson's plan includes a monthly Anthropic API credit with no rollover, and he wants it used. Batch jobs (hundreds of
 items) go to the API on that credit; this also spares the Max weekly limit he needs for his own work. Key:
 `ANTHROPIC_API_KEY` in `C:\Users\Nelson\Documents\GitHub\.env` (workspace-scoped; never print it).
+- **Before any paid or long batch, read two or three of the exact prompts it will send.**
+- **A call succeeds only on a positive, schema-checked result.** A refusal, an empty answer or "could not do it" is a
+  failure to count and report, never a pass.
 - **Before the full run, calibrate:** run a small set with known answers, pass criteria written first and a spend cap;
   compare 2-3 setups (model, effort, input size); log real `response.usage`; project the full cost from the measured
   numbers. Choose the cheapest setup that meets the quality bar, not the cheapest by default.

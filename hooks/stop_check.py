@@ -223,7 +223,7 @@ def untested_edits(transcript: Path, project: str) -> list[str]:
 def main() -> None:
     if os.environ.get("CLAUDE_STOP_CHECK") == "0":
         return
-    data = json.load(sys.stdin)
+    data = json.loads(sys.stdin.buffer.read().decode("utf-8"))  # Claude Code sends UTF-8; Windows Python would assume cp1252
     if data.get("stop_hook_active"):
         return  # already reminded once this stop; never trap the agent
     cwd = Path(data.get("cwd") or os.getcwd())

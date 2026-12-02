@@ -107,7 +107,7 @@ def findings(repo: Path) -> list[str]:
 def main() -> None:
     if os.environ.get("CLAUDE_COMMIT_CHECK") == "0":
         return
-    data = json.load(sys.stdin)
+    data = json.loads(sys.stdin.buffer.read().decode("utf-8"))  # Claude Code sends UTF-8; Windows Python would assume cp1252
     command = (data.get("tool_input") or {}).get("command") or ""
     if not re.search(r"\bgit\b[^\n|;&]*\bcommit\b", command):
         return

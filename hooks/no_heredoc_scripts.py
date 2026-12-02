@@ -65,7 +65,7 @@ def ps_violation(cmd: str) -> bool:
 
 def main() -> None:
     try:
-        data = json.load(sys.stdin)
+        data = json.loads(sys.stdin.buffer.read().decode("utf-8"))  # Claude Code sends UTF-8; Windows Python would assume cp1252
     except Exception:
         return
     tool = data.get("tool_name", "")

@@ -14,7 +14,7 @@ MAX_CHARS = 8000  # STATUS.md is meant to be one page; never flood the context i
 def main() -> None:
     if os.environ.get("CLAUDE_SESSION_STATUS") == "0":
         return
-    data = json.load(sys.stdin)
+    data = json.loads(sys.stdin.buffer.read().decode("utf-8"))  # Claude Code sends UTF-8; Windows Python would assume cp1252
     cwd = Path(data.get("cwd") or os.getcwd())
     r = subprocess.run(["git", "-C", str(cwd), "rev-parse", "--show-toplevel"], capture_output=True, text=True,
                        encoding="utf-8", errors="replace", timeout=15)

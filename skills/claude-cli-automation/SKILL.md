@@ -1,11 +1,11 @@
 ---
 name: claude-cli-automation
-description: How to call Claude programmatically on Nelson's machine through the local `claude` CLI on his Max subscription instead of the paid Anthropic API - the subprocess pattern, flags, failure modes (session/rate limits, auth, turn limits), CLI-primary/API-fallback architecture and the reference implementation to copy. Use whenever a project, script, pipeline or app on this machine needs to call Claude/an LLM from code, batch-process items with Claude, or choose between the CLI and the API.
+description: How to call Claude programmatically on Nelson's machine through the local `claude` CLI on his Max subscription instead of the paid Anthropic API - the subprocess pattern, flags, failure modes (session/rate limits, auth, turn limits), CLI-primary/API-fallback architecture and the reference implementation to copy, plus how to spend his monthly API credit on batch jobs (calibrate first, cost levers, balance and spend cap). Use whenever a project, script, pipeline or app on this machine needs to call Claude/an LLM from code, batch-process items with Claude, or choose between the CLI and the API.
 ---
 
 # Use the local `claude` CLI for cheap automation (Max subscription)
 
-When building any project on this machine that calls Claude programmatically, **default to subprocess'ing the local `claude` CLI** instead of the Anthropic API. The user's Max subscription covers CLI calls (effectively free at the margin); the API costs real money. Treat the API as a paid fallback only.
+When building any project on this machine that calls Claude programmatically, **default to subprocess'ing the local `claude` CLI** instead of the Anthropic API. The user's Max subscription covers CLI calls (effectively free at the margin); the API costs real money. The exception is the monthly API credit (next-but-last section): spend it on batch jobs rather than let it lapse.
 
 ## When this applies
 - Project runs on this machine (CI runners, Docker containers, and remote servers won't have the user's Max session and need the API path)
@@ -65,6 +65,21 @@ def run_claude(prompt: str, model: str = "sonnet", effort: str = "medium",
 
 ## Architecture: CLI-primary, API-fallback
 For production-quality automation, write a single `run(prompt, model, ...) -> Result` interface that tries CLI first and falls back to the Anthropic SDK (`anthropic.Anthropic().messages.stream(...)`) only on session/rate-limit errors. Same prompt, same model IDs — only auth and cost differ.
+
+## Monthly API credit: a budget to spend on batch jobs
+Nelson's plan includes a monthly Anthropic API credit with no rollover, and he wants it used. Batch jobs (hundreds of
+items) go to the API on that credit; this also spares the Max weekly limit he needs for his own work. Key:
+`ANTHROPIC_API_KEY` in `C:\Users\Nelson\Documents\GitHub\.env` (workspace-scoped; never print it).
+- **Before the full run, calibrate:** run a small set with known answers, pass criteria written first and a spend cap;
+  compare 2-3 setups (model, effort, input size); log real `response.usage`; project the full cost from the measured
+  numbers. Choose the cheapest setup that meets the quality bar, not the cheapest by default.
+- **Cost levers, in order:** Batch API (50% off, results within hours, key by `custom_id`); send only what is needed
+  (e.g. crop images to the region of interest); prompt caching on a long repeated prefix; lower effort (thinking bills
+  as output); a cheaper model. Prices and details: the `claude-api` skill, never memory.
+- **Balance:** a plain key cannot read it. Quote the job's estimated cost before starting; if it is above about
+  US$10, ask Nelson to read the balance on the Console billing page. The script keeps a running total from
+  `response.usage` and stops at its cap. When the credit runs out, calls fail at once with "Credit balance is too
+  low": stop cleanly, save what is done, and report what is left.
 
 ## Reference implementation
 The Agentic Research Firm project at `~/Documents/GitHub/Agentic-Research-Firm/scripts/execution_backend.py` has a battle-tested implementation of this pattern (`CLIBackend`, `APIBackend`, `FallbackBackend`) with heartbeats, session-reset-time parsing, partial-cost recovery on mid-run failure, and token-count reverse-estimation for agentic sessions. Copy that file when starting a new project that needs robust Claude automation; don't re-derive it from scratch.

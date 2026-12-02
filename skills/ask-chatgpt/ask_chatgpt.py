@@ -9,7 +9,10 @@ spend_log.jsonl next to this file.
 Examples:
   python ask_chatgpt.py --prompt "Is this proof right?" --file proof.md
   python ask_chatgpt.py --prompt-file ask.txt --file plan.pdf --file data.csv --effort max --web
-  python ask_chatgpt.py --prompt "..." --model gpt-6.1-sol --effort medium --out answer.md
+  python ask_chatgpt.py --prompt "..." --model terra --effort medium --out answer.md
+
+--model takes a family (sol, terra, luna): the newest version of it is looked up in /v1/models at run time, so the
+script follows OpenAI's releases without edits. A full model id pins one version.
 """
 import argparse
 import base64
@@ -30,13 +33,12 @@ LOG = HERE / "spend_log.jsonl"
 OUT_DIR = Path.home() / "Documents" / "chatgpt-answers"
 API = "https://api.openai.com/v1/responses"
 
-# USD per 1M tokens (input, output). OpenAI pricing page, read 2026-10-27. Web search is billed on top.
-PRICE = {
-    "gpt-6-astra": (10.0, 50.0),
-    "gpt-6.1-sol": (2.0, 10.0),
-    "gpt-6.1-terra": (1.0, 5.0),
-    "gpt-6-luna": (0.10, 0.50),
-}
+# USD per 1M tokens (input, output) per family, and the versions whose price was checked (2026-12-02: sol 6.2 is
+# still 2/10). Web search is billed on top. A newer version prints a warning until its price is checked here.
+# Astra is not listed: banned on this API path by Nelson (2026-11-25), too expensive and never better for him.
+PRICE = {"sol": (2.0, 10.0), "terra": (1.0, 5.0), "luna": (0.10, 0.50)}
+CHECKED = {"sol": {"6.1", "6.2"}, "terra": {"6.1"}, "luna": {"6"}}
+NO_EFFORT_NONE = {"sol", "astra"}  # these reject reasoning effort "none"
 TEXT_EXT = {".md", ".txt", ".csv", ".json", ".py", ".js", ".mjs", ".ts", ".html", ".css", ".yaml", ".yml", ".toml",
             ".sql", ".xml", ".ini", ".log", ".tex", ".rs", ".go", ".java", ".cs", ".cpp", ".c", ".h", ".sh", ".ps1"}
 IMG_EXT = {".png", ".jpg", ".jpeg", ".webp", ".gif"}
@@ -51,6 +53,25 @@ def load_key() -> str:
             if k.strip() == "OPENAI_API_KEY" and v.strip():
                 return v.strip()
     sys.exit(f"No OPENAI_API_KEY: put a line OPENAI_API_KEY=sk-... in {KEYS}")
+
+
+def resolve_model(choice: str, headers: dict) -> tuple[str, str, str]:
+    """(model id, family, version). A family name resolves to its newest version listed by /v1/models."""
+    m = re.fullmatch(r"gpt-(\d+(?:\.\d+)*)-([a-z]+)", choice)
+    if m:
+        return choice, m[2], m[1]
+    r = requests.get("https://api.openai.com/v1/models", headers=headers, timeout=30)
+    if r.status_code >= 400:
+        sys.exit(f"HTTP {r.status_code} listing models: {r.text[:500]}")
+    found = []
+    for item in r.json().get("data", []):
+        m = re.fullmatch(r"gpt-(\d+(?:\.\d+)*)-" + re.escape(choice), item["id"])
+        if m:
+            found.append((tuple(int(x) for x in m[1].split(".")), item["id"], m[1]))
+    if not found:
+        sys.exit(f"no model in the '{choice}' family is listed by OpenAI")
+    _, model, version = max(found)
+    return model, choice, version
 
 
 def file_part(p: Path) -> dict:
@@ -71,25 +92,34 @@ def main() -> None:
     g.add_argument("--prompt-file", type=Path)
     ap.add_argument("--file", type=Path, action="append", default=[], help="attach a file (PDF, image, text/code); repeatable")
     ap.add_argument("--system", help="optional instructions (role / rules) sent as the developer message")
-    ap.add_argument("--model", default="gpt-6.1-sol", choices=["gpt-6.1-sol", "gpt-6.1-terra", "gpt-6-luna"], help="gpt-6.1-sol (default) | gpt-6.1-terra | gpt-6-luna; gpt-6-astra is banned by Nelson (2026-11-25)")
+    ap.add_argument("--model", default="sol", help="sol (default) | terra | luna, or a full id such as gpt-6.2-sol; "
+                                                   "astra is banned by Nelson (2026-11-25)")
     ap.add_argument("--effort", default="high", choices=["none", "low", "medium", "high", "xhigh", "max"])
     ap.add_argument("--web", action="store_true", help="let the model use web search")
     ap.add_argument("--max-output", type=int, default=0, help="cap on output tokens incl. reasoning (0 = model default)")
     ap.add_argument("--out", type=Path, help="where to write the Markdown answer")
     a = ap.parse_args()
+    if "astra" in a.model:
+        sys.exit("astra is banned on this API path (Nelson, 2026-11-25); use sol")
 
+    headers = {"Authorization": f"Bearer {load_key()}", "Content-Type": "application/json"}
+    a.model, family, version = resolve_model(a.model, headers)
+    if family not in PRICE:
+        sys.exit(f"unknown family '{family}': add its price to PRICE first")
+    if version not in CHECKED[family]:
+        print(f"WARNING: {a.model} is newer than the checked prices; cost shown assumes the {family} family price. "
+              "Check developers.openai.com/api/docs/pricing and update PRICE/CHECKED.", flush=True)
     prompt = a.prompt if a.prompt else a.prompt_file.read_text(encoding="utf-8")
     content = [file_part(p) for p in a.file] + [{"type": "input_text", "text": prompt}]
     inp = ([{"role": "developer", "content": a.system}] if a.system else []) + [{"role": "user", "content": content}]
     body = {"model": a.model, "input": inp, "background": True}
-    if a.effort != "none" or a.model not in ("gpt-6-astra", "gpt-6.1-sol"):
+    if a.effort != "none" or family not in NO_EFFORT_NONE:
         body["reasoning"] = {"effort": a.effort}
     if a.web:
         body["tools"] = [{"type": "web_search"}]
     if a.max_output:
         body["max_output_tokens"] = a.max_output
 
-    headers = {"Authorization": f"Bearer {load_key()}", "Content-Type": "application/json"}
     r = requests.post(API, headers=headers, json=body, timeout=180)
     if r.status_code >= 400:
         sys.exit(f"HTTP {r.status_code}: {r.text[:1500]}")
@@ -108,7 +138,7 @@ def main() -> None:
         print(f"{int(time.time() - t0)}s {resp.get('status')}", flush=True)
 
     u = resp.get("usage") or {}
-    pin, pout = PRICE.get(a.model, (0.0, 0.0))
+    pin, pout = PRICE[family]
     cost = u.get("input_tokens", 0) / 1e6 * pin + u.get("output_tokens", 0) / 1e6 * pout
     searches = sum(1 for o in resp.get("output", []) if o.get("type") == "web_search_call")
     stamp = dt.datetime.now()

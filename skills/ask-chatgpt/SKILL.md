@@ -1,6 +1,6 @@
 ---
 name: ask-chatgpt
-description: Get a second opinion or third-party review from OpenAI's models (ChatGPT, GPT-6 Astra/Sol) through Nelson's own API key, from any directory or project. Use when he asks to "ask ChatGPT", "get GPT's opinion", "have another model review / attack / critique this", "third-party review", or to cross-check a plan, document, code, proof or decision with a different AI. Attaches PDFs, images and text/code files.
+description: Get a second opinion or third-party review from OpenAI's models (ChatGPT, GPT Sol / Terra / Luna, newest version) through Nelson's own API key, from any directory or project. Use when he asks to "ask ChatGPT", "get GPT's opinion", "have another model review / attack / critique this", "third-party review", or to cross-check a plan, document, code, proof or decision with a different AI. Attaches PDFs, images and text/code files.
 ---
 
 # Ask ChatGPT (OpenAI Responses API, Nelson's own key)
@@ -19,7 +19,7 @@ print, echo, copy or paste the key**, and never read that file into the conversa
 ```bash
 python ~/.claude/skills/ask-chatgpt/ask_chatgpt.py --prompt-file ask.txt --file plan.pdf --effort max --web
 python ~/.claude/skills/ask-chatgpt/ask_chatgpt.py --prompt "Find the bug" --file src/engine.js --file src/engine.test.mjs
-python ~/.claude/skills/ask-chatgpt/ask_chatgpt.py --prompt "..." --model gpt-6.1-sol --effort medium --out review.md
+python ~/.claude/skills/ask-chatgpt/ask_chatgpt.py --prompt "..." --model terra --effort medium --out review.md
 ```
 
 - Run long calls (effort `high` and above, or with `--web`) with `run_in_background: true`; max effort with web
@@ -32,17 +32,20 @@ python ~/.claude/skills/ask-chatgpt/ask_chatgpt.py --prompt "..." --model gpt-6.
 - `--system "..."` sets a role or rules, e.g. "You are an adversarial reviewer; you are not paid to be polite."
 - `--web` lets it search the web; use it when facts need verifying (tax rules, prices, current events).
 
-## Choosing model and effort (read 2026-10-27; check `GET /v1/models` if one disappears)
+## Choosing model and effort
 
-| Model | Use | USD per 1M tokens (in / out) |
+`--model` takes a family; the script looks up its newest version at run time (2026-12-02: `gpt-6.2-sol`) and prints a
+warning when that version's price has not been checked yet. A full id (`gpt-6.1-sol`) pins one version.
+
+| Family | Use | USD per 1M tokens (in / out), checked 2026-12-02 |
 |---|---|---|
-| `gpt-6-astra` | **Banned on this API path (Nelson, 2026-11-25)**: too expensive, never better in his experience. Do not use here. Astra through Codex on his ChatGPT subscription is a different path and is allowed (e.g. red-team reviews) while he keeps that subscription; if it lapses, red-team with his Claude subscription instead (2026-12-01). | 10 / 50 |
-| `gpt-6.1-sol` (default) | Reviews, decisions, routine checks | 2 / 10 |
-| `gpt-6.1-terra` | Fast and cheap | 1 / 5 |
-| `gpt-6-luna` | Cheapest, simple tasks | 0.10 / 0.50 |
+| `sol` (default) | Reviews, decisions, routine checks | 2 / 10 |
+| `terra` | Fast and cheap | 1 / 5 |
+| `luna` | Cheapest, simple tasks | 0.10 / 0.50 |
 
-Effort: `low | medium | high (default) | xhigh | max`. Astra and Sol do not accept `none`. A max-effort Astra review of
-a 20-page PDF with web search costs roughly US$2–5; a short Sol question costs cents.
+`astra` is banned on this API path (Nelson, 2026-11-25): too expensive and never better for him; the script refuses
+it. Effort: `low | medium | high (default) | xhigh | max`; Sol does not accept `none`. A max-effort Sol review of a
+20-page PDF with web search costs roughly US$0.5-1 (a fifth of the old Astra price); a short question costs cents.
 
 ## Rules (each call costs money)
 

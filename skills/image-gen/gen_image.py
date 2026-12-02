@@ -1,4 +1,4 @@
-"""Generate or edit an image with OpenAI's image API (GPT Image 2.5) for Nelson, from any directory.
+"""Generate or edit an image with OpenAI's image API (GPT Image, newest version) for Nelson, from any directory.
 
 Standalone: needs only Python 3.10+ and `requests` (Pillow optional, for the transparency check). The key is read at
 runtime from ~/.config/kukumari/api_keys.env (line OPENAI_API_KEY=...) or the OPENAI_API_KEY environment variable;
@@ -11,9 +11,10 @@ script, so spending stays visible.
   python ~/.claude/skills/image-gen/gen_image.py --prompt "a sticker of a cat" --background transparent
   python ~/.claude/skills/image-gen/gen_image.py --estimate --prompt "..." --quality high           # cost only, free
 
-Rules baked in (from Project Katamari docs/api/openai_images.md): pinned dated model snapshots, explicit size /
-quality / background (never `auto`), never an automatic retry (a timeout may already have billed), refuse a call
-whose estimate is above --max-usd.
+Rules baked in (from Project Katamari docs/api/openai_images.md): explicit size / quality / background (never
+`auto`), never an automatic retry (a timeout may already have billed), refuse a call whose estimate is above
+--max-usd. --model flare / sunburst resolves at run time to the newest version listed by /v1/models (a dated snapshot
+when one exists), so the script follows OpenAI's releases; the exact id is printed and logged. A full id pins one.
 """
 import argparse
 import base64
@@ -22,7 +23,6 @@ import json
 import math
 import os
 import re
-import sys
 import time
 from pathlib import Path
 
@@ -32,10 +32,11 @@ HERE = Path(__file__).resolve().parent
 LEDGER = HERE / "spend_log.jsonl"
 KEYS_FILE = Path.home() / ".config" / "kukumari" / "api_keys.env"
 DEFAULT_OUT_DIR = Path.home() / "Pictures" / "claude-images"
-MODELS = {"flare": "gpt-image-2.5-flare-2026-09-08",       # fast, cheap, quality like GPT Image 2 (default)
-          "sunburst": "gpt-image-2.5-sunburst-2026-09-08"}  # best quality and editing precision
-# USD per 1M tokens for GPT Image 2.5 (both models), developers.openai.com/api/docs/pricing read 2026-10-05.
+FAMILIES = {"flare", "sunburst"}  # flare: fast and cheap (default); sunburst: best quality and editing precision
+# USD per 1M tokens, both families; checked for 2.5 (2026-10-05) and 2.6 (2026-12-02, unchanged). A newer version
+# prints a warning until its price is checked here.
 PRICE = {"in_text": 5.00, "in_image": 8.00, "out_image": 30.00}
+CHECKED_VERSIONS = {"2.5", "2.6"}
 OUT_BASE = {"low": 16, "medium": 24, "high": 48, "xhigh": 64, "max": 96}  # OpenAI's output-token calculator
 MIME = {".png": "image/png", ".webp": "image/webp", ".jpg": "image/jpeg", ".jpeg": "image/jpeg"}
 TIMEOUT_S = 300
@@ -50,6 +51,30 @@ def load_key() -> str:
             if k.strip() == "OPENAI_API_KEY" and v.strip():
                 return v.strip().strip('"').strip("'")
     raise SystemExit(f"No OPENAI_API_KEY: put a line OPENAI_API_KEY=sk-... in {KEYS_FILE}")
+
+
+MODEL_ID = re.compile(r"gpt-image-(\d+(?:\.\d+)*)-([a-z]+)(?:-(\d{4}-\d{2}-\d{2}))?")
+
+
+def resolve_model(choice: str) -> tuple[str, str]:
+    """(model id, version). A family resolves to its newest version, preferring a dated snapshot of that version."""
+    m = MODEL_ID.fullmatch(choice)
+    if m:
+        return choice, m[1]
+    if choice not in FAMILIES:
+        raise SystemExit(f"--model must be flare, sunburst or a full gpt-image id, got {choice!r}")
+    r = requests.get("https://api.openai.com/v1/models", headers={"Authorization": f"Bearer {load_key()}"}, timeout=30)
+    if r.status_code != 200:
+        raise SystemExit(f"HTTP {r.status_code} listing models: {r.text[:300]}")
+    found = []
+    for item in r.json().get("data", []):
+        m = MODEL_ID.fullmatch(item["id"])
+        if m and m[2] == choice:
+            found.append((tuple(int(x) for x in m[1].split(".")), m[3] or "", item["id"], m[1]))
+    if not found:
+        raise SystemExit(f"no gpt-image model in the '{choice}' family is listed by OpenAI")
+    _, _, model, version = max(found)
+    return model, version
 
 
 def check_size(size: str) -> None:
@@ -110,10 +135,11 @@ def main() -> None:
     prompt = Path(a.prompt_file).read_text(encoding="utf-8") if a.prompt_file else a.prompt
     if not prompt:
         raise SystemExit("--prompt or --prompt-file is required")
-    model = MODELS.get(a.model, a.model)
-    if not re.search(r"-\d{4}-\d{2}-\d{2}$", model):
-        raise SystemExit(f"model {model!r} is a moving alias; use flare, sunburst or a dated snapshot id")
     check_size(a.size)
+    model, version = resolve_model(a.model)
+    if version not in CHECKED_VERSIONS:
+        print(f"WARNING: {model} is newer than the checked prices; the estimate assumes GPT Image 2.6 prices. Check "
+              "developers.openai.com/api/docs/pricing and update PRICE / CHECKED_VERSIONS.")
     if a.background == "transparent" and a.format == "jpeg":
         raise SystemExit("transparent needs png or webp")
     refs = [Path(r).expanduser() for r in a.ref]

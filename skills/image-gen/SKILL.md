@@ -1,9 +1,9 @@
 ---
 name: image-gen
-description: Generate or edit images for Nelson with his OpenAI API key (GPT Image 2.5, "ChatGPT image generation"). Use whenever he asks to make, draw, generate, render or edit a picture, illustration, icon, sticker, wallpaper or photo-style image, from any directory or project.
+description: Generate or edit images for Nelson with his OpenAI API key (GPT Image, newest version, "ChatGPT image generation"). Use whenever he asks to make, draw, generate, render or edit a picture, illustration, icon, sticker, wallpaper or photo-style image, from any directory or project.
 ---
 
-# Image generation (OpenAI GPT Image 2.5, Nelson's own API key)
+# Image generation (OpenAI GPT Image, Nelson's own API key)
 
 Nelson pays per image through his OpenAI API key; this is the tool he means by "ChatGPT image generation". It works
 from any folder: everything is in this skill.
@@ -28,7 +28,8 @@ python ~/.claude/skills/image-gen/gen_image.py --estimate --prompt "..." --quali
   yourself** (Read it) and then show it to Nelson (SendUserFile with display render when available, or give the path).
 - For a long or multi-line prompt write it to a file with the Write tool and use `--prompt-file` (no shell heredocs:
   a hook on this machine blocks them).
-- Options: `--model flare` (default: fast, cheap) or `sunburst` (best quality, best for precise edits);
+- Options: `--model flare` (default: fast, cheap) or `sunburst` (best quality, best for precise edits); each resolves
+  to the newest version at run time (2026-12-02: 2.6) and the exact id is printed and logged; a full id pins one;
   `--size` 1024x1024 / 1536x1024 (landscape) / 1024x1536 (portrait) / up to 3840 per edge (multiples of 16, ratio
   <= 3:1; 512x512 is invalid); `--quality low|medium|high|xhigh|max`; `--n 1-10`; `--mask` for inpainting the first
   `--ref` (PNG with alpha, alpha 0 = repaint).
@@ -46,8 +47,8 @@ python ~/.claude/skills/image-gen/gen_image.py --estimate --prompt "..." --quali
   one question only if the request is genuinely ambiguous; otherwise make a good first image and offer variations.
 - Every call is logged to `~/.claude/skills/image-gen/spend_log.jsonl` (cost from the API's usage block). Tell
   Nelson the cost of what you made.
-- Prices and models were read 2026-10-05 (docs in Project Katamari `docs/api/openai_images.md`). If the API says the
-  model is gone, check `https://developers.openai.com/api/docs/models` and update `MODELS` in `gen_image.py`.
+- Prices checked 2026-12-02 (2.6, unchanged from 2.5). A newer version prints a warning until `PRICE` /
+  `CHECKED_VERSIONS` in `gen_image.py` are updated from https://developers.openai.com/api/docs/pricing.
 
 **Game art (sprites, props, characters, scenes for a game):** first read the `game-asset-pipeline` skill's
 `references/2d_sprites.md`. It covers the modern HD pixel style he likes, magenta key-colour sheets for clean

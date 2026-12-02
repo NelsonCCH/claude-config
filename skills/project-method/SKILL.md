@@ -61,6 +61,11 @@ Do not plan later versions in detail; they get one line in `STATUS.md` until the
   keeps or drops.
 - **Touch reality early.** Real output, real samples and an end-user demo taught more than any document. The end user
   sees something before the first build phase ends.
+- **Find the rules nobody states.** Before Nelson signs off `SPEC.md`, show him a few behaviours that satisfy every
+  line yet would likely surprise him or the user, and ask once "what would be embarrassing or harmful if it happened
+  even once?". Each "no, that's wrong" becomes a line.
+- **If Nelson is away,** write the most reasonable reading as assumptions, mark them in `STATUS.md` open questions,
+  and keep going rather than stall.
 - **A reviewer's new feature is a scope change:** it goes through `SPEC.md` keep-or-drop like any other.
 - **Each fact lives in one file.** No duplicates, translated twins or generated ledgers.
 

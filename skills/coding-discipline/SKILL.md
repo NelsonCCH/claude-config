@@ -81,6 +81,10 @@ prevents in business terms ("stops a mark being counted twice").
 - **Run what the change touches.** While working, run the related tests (Vitest `--changed`, Jest `--findRelatedTests`,
   `pytest-testmon`, or the project's own tiers or markers); run the module's tests before each commit and the full
   suite before a push or a handover.
+- **Output people read** (reports, exports, rendered pages): keep one output Nelson approved and diff each new run
+  against it (golden or approval test); only he approves a change to it.
+- **Existing code without tests:** before changing it, lock its current behaviour with a few characterization tests
+  on what users rely on, then change it.
 - Performance work: measure before and after, with real numbers.
 
 ## Before saying it is done

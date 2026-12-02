@@ -11,6 +11,7 @@ Checks, in the session's working directory:
    scratchpad; files that belong to the work should be committed).
 3. Commits made this session in a repo with a STATUS.md that was not updated (see the project-method skill).
 4. New documents (under docs/ or root .md) missing from the AGENTS.md must-read index, in repos with a STATUS.md.
+0. The turn's final reply is mostly English (any folder), unless Nelson asked for English in his last prompt.
 5. Code files in the project edited in this turn with no test, lint or type-check command run after the last edit.
 Off switch: env CLAUDE_STOP_CHECK=0.
 """
@@ -155,8 +156,52 @@ def is_prompt(row: dict) -> bool:
         b.get("type") == "tool_result" for b in content)
 
 
+CODE_BLOCK = re.compile(r"```.*?```", re.S)
+NOT_PROSE = re.compile(r"`[^`\n]*`|https?://\S+|\]\([^)]*\)|\S*[/\\]\S*")  # inline code, URLs, link targets, paths
+CJK = re.compile(r"[㐀-䶿一-鿿豈-﫿]")
+LATIN = re.compile(r"[A-Za-z]")
+ENGLISH_ASKED = re.compile(r"\benglish\b|英文", re.I)
+
+
+def text_of(row: dict) -> str:
+    content = (row.get("message") or {}).get("content")
+    if isinstance(content, str):
+        return content
+    return "\n".join(b.get("text", "") for b in content or [] if b.get("type") == "text")
+
+
+def mostly_english(text: str) -> bool:
+    prose = NOT_PROSE.sub(" ", CODE_BLOCK.sub(" ", text))
+    cjk, latin = len(CJK.findall(prose)), len(LATIN.findall(prose))
+    return cjk + latin >= 60 and cjk / (cjk + latin) < 0.3
+
+
+def language_problems(data: dict, transcript: Path) -> tuple[bool, bool]:
+    """(final reply mostly English, progress notes mostly English) for this turn. Global CLAUDE.md: everything Nelson
+    reads is Traditional Chinese. Calibrated 2026-12-02 on 114 real texts: Chinese ones scored >= 0.51 CJK share,
+    English ones 0.00, so the 0.3 line has room on both sides."""
+    if os.environ.get("CLAUDE_CODE_ENTRYPOINT", "").startswith("sdk"):
+        return False, False  # claude -p and SDK runs are scripts, not Nelson: output language is the script's business
+    rows = [json.loads(line) for line in transcript.read_text(encoding="utf-8").splitlines() if line.strip()] if transcript.is_file() else []
+    start = max((i for i, r in enumerate(rows) if is_prompt(r)), default=-1)
+    if start >= 0 and ENGLISH_ASKED.search(text_of(rows[start])):
+        return False, False  # Nelson asked for English in this prompt
+    reply, notes = "", ""
+    for r in rows[start + 1:]:
+        if r.get("type") != "assistant":
+            continue
+        blocks = (r.get("message") or {}).get("content") or []
+        text = "\n".join(b.get("text", "") for b in blocks if b.get("type") == "text")
+        if any(b.get("type") == "tool_use" for b in blocks):
+            notes += "\n" + reply + "\n" + text  # text with or before a tool call is a progress note
+            reply = ""
+        else:
+            reply += "\n" + text
+    return mostly_english(data.get("last_assistant_message") or reply), mostly_english(notes)
+
+
 def untested_edits(transcript: Path, project: str) -> list[str]:
-    rows = [json.loads(line) for line in transcript.open(encoding="utf-8") if line.strip()]
+    rows = [json.loads(line) for line in transcript.read_text(encoding="utf-8").splitlines() if line.strip()]
     start = max((i for i, r in enumerate(rows) if is_prompt(r)), default=0)
     edited: list[str] = []
     for r in rows[start:]:
@@ -183,10 +228,19 @@ def main() -> None:
         return  # already reminded once this stop; never trap the agent
     cwd = Path(data.get("cwd") or os.getcwd())
     project = norm(str(cwd))
-    if project in {norm(str(Path.home())), "", "/"}:
-        return
     transcript = Path(data.get("transcript_path") or "")
     sections = []
+    reply_en, notes_en = language_problems(data, transcript)
+    if reply_en:
+        sections.append("Your reply to Nelson is mostly English. Rewrite it in Traditional Chinese, written register "
+                        "(書面語), keeping technical terms, identifiers, paths, code and numbers as they are.")
+    if notes_en:
+        sections.append("Your progress notes in this turn were mostly English; Nelson reads them too. Write them in "
+                        "Traditional Chinese from now on (no need to repeat them).")
+    if project in {norm(str(Path.home())), "", "/"}:
+        if sections:
+            print(json.dumps({"decision": "block", "reason": "stop_check hook:\n\n" + sections[0]}))
+        return
     procs = leftover_processes(project)
     if procs:
         sections.append("Processes still running from this project (stop them unless Nelson asked to keep them; "

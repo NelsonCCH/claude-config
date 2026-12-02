@@ -10,7 +10,8 @@ check go into hooks.
 This file and Nelson's own skills live in the **public** repo `C:\Users\Nelson\Documents\GitHub\claude-config` (linked
 into `~/.claude` on his PC; cloned into `~/.claude` by the setup script in cloud sessions). Edit them there, then
 commit and push without asking (his standing permission for this repo), so every session gets the change. Never put
-passwords, keys, tokens or private personal data in that repo.
+passwords, keys, tokens or private personal data in that repo. Before adding or changing a rule or a skill, load the
+`claude-config` skill (where each kind of rule belongs, skill principles, workflow).
 
 ## Language
 

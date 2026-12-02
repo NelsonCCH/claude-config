@@ -58,12 +58,15 @@ def is_test(path: str) -> bool:
 
 def findings(repo: Path) -> list[str]:
     out: list[str] = []
+    new_files: set[str] = set()  # a newly added config sets checks up; only changes to existing ones can weaken them
     for line in git(repo, "show", "HEAD", "--format=", "--name-status", "--no-renames").splitlines():
         status, _, path = line.partition("\t")
+        if status.startswith("A"):
+            new_files.add(path)
         if status.startswith("D") and is_test(path):
             out.append(f"deleted test file {path}")
         name = Path(path).name
-        if CONFIG_NAME.match(name):
+        if CONFIG_NAME.match(name) and path not in new_files:
             out.append(f"changed check settings {path}")
     diff = git(repo, "show", "HEAD", "--format=", "--unified=0", "--no-color", "--no-renames")
     current = ""
@@ -85,7 +88,7 @@ def findings(repo: Path) -> list[str]:
                     out.append(f"skip/only marker added in {current}: {body.strip()[:100]}")
                 if ASSERTISH.search(body):
                     added_assert[current] = added_assert.get(current, 0) + 1
-            if Path(current).name in SHARED_CONFIG and SHARED_KEYS.search(body):
+            if Path(current).name in SHARED_CONFIG and SHARED_KEYS.search(body) and current not in new_files:
                 out.append(f"check settings changed in {current}: {body.strip()[:100]}")
         elif line.startswith("-") and body.strip():
             if is_test(current):

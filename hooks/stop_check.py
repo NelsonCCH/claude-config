@@ -61,7 +61,9 @@ def leftover_processes(project: str) -> list[str]:
         pid = parent.get(pid, 0)
     found = []
     for pid, _, name, cmd in rows:
-        if pid in mine or not RUNTIMES.match(Path(name).name) or project not in norm(cmd):
+        # The folder must end at a separator or quote: "bio loc" must not match "bio loc app" (a real false alarm).
+        inside = re.search(re.escape(project) + r"(?=[/\"']|$)", norm(cmd))
+        if pid in mine or not RUNTIMES.match(Path(name).name) or not inside:
             continue
         cmd = cmd.strip()
         found.append(f"pid {pid} {name}: {cmd if len(cmd) <= 160 else '...' + cmd[-157:]}")  # the tail names the script

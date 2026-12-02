@@ -1,174 +1,111 @@
 ---
 name: "coding-discipline"
-description: "Nelson's standing rules for code that will be kept: project and app code, scripts saved for reuse, and scripts he asks for to run his own work - bug fixes, edits, features, refactors, long multi-session work, plus choosing language and tooling by fit with the strictest type checking, root-cause debugging, surgical changes and line width. Load before writing, changing, fixing or reviewing such code. Not needed for throwaway helper scripts an agent writes to do its own task."
+description: "Nelson's standing rules for code that will be kept: project and app code, scripts saved for reuse, and scripts he asks for to run his own work - bug fixes, edits, features, refactors, tests, long multi-session work, plus choosing language and tooling, strict type checking, root-cause debugging, when to add, change or retire tests, effort budgets when stuck, and line width. Load before writing, changing, fixing or reviewing such code. Not needed for throwaway helper scripts an agent writes to do its own task."
 ---
 
-# Coding discipline: the rules for every code change
+# Coding discipline
 
-These apply to every coding task, not only new projects. project-new and project-upgrade are
-the heavy workflows; this is the always-on floor. Keep it light for small changes, but never
-skip the parts marked **always**.
+For code that will be kept. One-off helper scripts an agent writes for its own task are exempt. How to talk to Nelson,
+proportion and "good enough" are in the global `CLAUDE.md` and are not repeated here. Reviewed item by item with Nelson
+on 2026-12-02.
 
-**Scope (Nelson, 2026-12-01):** these rules are for code that will be kept: project and app code, scripts saved and
-reused, and scripts Nelson asks for to run his own work. One-off helper scripts an agent writes for its own task and
-then throws away are exempt: write them however is quickest.
+**Enforced by hooks, not by memory** (`claude-config/hooks/`, on his PC and in cloud sessions): a commit that deletes
+or loosens tests, adds error-silencing comments or changes check settings is sent back until its message explains why;
+a session cannot end with leftover processes, stray new files, or edited code and no test run without saying so. When a
+hook fires, do what it asks or say plainly why not; never work around it.
 
 ## How strict to be
 
-- **Never relaxed:** don't weaken existing checks; don't claim something passes without a run
-  in this turn; say plainly what wasn't verified. These are cheap; keep them.
-- **Scale to the change:** a typo, wording change or config value needs no reproduction test
-  and no restating. The heavier steps are for changes that can break behaviour.
-- **When you can't run the real thing** (production data, a legacy system you can't reach, no
-  access to the environment), verify what you can (tests, a dry run, a query against a copy)
-  and state the gap in one line.
-- **No second model or reviewer is required.** Where a fresh subagent is available and the
-  stakes justify it, use one for review; otherwise do a separate review pass yourself after
-  re-reading only the rules and the diff, and say it was a self-review.
-- When you skip or adapt a rule, say which one and why in one line. Never skip silently.
-- If a rule here keeps not fitting how the user works, tell him and suggest changing this
-  skill rather than working around it.
+- Scale rigour to the risk of the change. A typo, wording change or config value cannot break behaviour, so it needs
+  no reproduction test. Changes that can break behaviour get the steps below.
+- Never claim something passes without running it in this turn; say plainly what was not verified.
+- When the real environment cannot be reached (production data, a live service), check what can be checked, simulate
+  the rest as closely as is reasonable, and state the gap in one line.
+- When you skip or adapt a rule here, say which and why in one line. If a rule keeps not fitting, tell Nelson and
+  propose changing this skill.
 
-## Effort budget (the user's tokens are limited)
+## When stuck: effort follows importance
 
-- Stop at the target. The request, a rule or an agreed bar defines "good enough"; don't
-  polish, refactor or optimise past it unasked. No target means no optimisation work.
-- Same failure after 3 genuinely different attempts: stop and report what you tried, the
-  likely cause and the options. Don't grind.
-- Tooling or environment trouble: one fix attempt, then report it and use the next-best check.
-- Match effort to consequence: a style nit gets fixed only if it's quick, otherwise mentioned.
-- Notice diminishing returns and say so ("further work here buys little") instead of
-  continuing.
+- Set the budget by what breaks if this stays broken: a cosmetic issue gets a few attempts; a core function whose
+  failure stops the product justifies hours.
+- When attempts stop making progress, escalate in this order instead of grinding: step back and recheck the
+  assumptions; search how others solved it; hand the bare problem and what was tried (not your theory) to a fresh
+  subagent, which is not stuck in your line of thought; then stop and report what was tried, the likely cause and the
+  options.
+- Broken tooling or environment (an install fails, a browser will not start): one fix attempt, then use the next-best
+  check and state the gap.
+- Small issues outside the task that are not worth fixing now go into the project's `BACKLOG.md`, one line each (what,
+  where, how bad), so they are not lost. It is not loaded automatically; read it when planning the next piece of work.
 
-## Defining "good enough" is your job, not the user's
+## Before changing code
 
-The user often doesn't know his exact requirement, what should count as a pass, or what a
-test is checking. You know more about the technical side, so lead:
-- Before non-trivial work, propose the bar yourself: one or two lines saying what "done"
-  means in business terms and how it will be checked, e.g. "done = report totals match the
-  Excel export to the cent; checked by comparing against last month's approved report".
-  Give it as a recommendation he can accept or change, never as a blank question.
-- Ask only when the stakes are real or the request is genuinely ambiguous; then give 2-3
-  concrete options with a recommended one. For low-stakes work, state the bar you're
-  assuming in one line and proceed, so he can veto without being interrupted.
-- Explain checks in plain words: each important test gets one line on the business failure
-  it guards against ("stops a bond being counted twice"), not how it works.
-- Don't be a yes-man. If an instruction is risky, suboptimal, or rests on a wrong
-  assumption, say so before doing it: what's wrong, the better option, and why, in a few
-  lines. Then do what he decides, and record a lasting decision in RULES.md where there is
-  one.
+- Before removing or rewriting code that looks odd, check its history (`git log -L` / blame): it may be the fix for
+  an old bug.
+- Touch only what the task needs: no refactors, renames, reformatting or "improvements" outside it, no unrequested
+  features, abstractions, configuration or handling for cases that cannot happen. Flag unrelated problems (or log them
+  in `BACKLOG.md`); clean up only your own mess.
+- Follow the cleanest existing pattern for the job, not the nearest one: agents copy what they see. A workaround that
+  appears in several places is worth a lint rule.
+- Keep each change small enough to verify and revert on its own.
 
-The user is a product owner, not a code reader. Talk to him in Traditional Chinese (繁體中文).
-Ask only business questions; decide technical matters yourself. Show evidence rather than
-asking him to read diffs.
+## Fixing bugs: root cause, from first principles
 
-## Before touching code
-
-- If the repo has `RULES.md`, `ANTIPATTERNS.md`, `FEATURES.md` or a project `CLAUDE.md`, read
-  the parts relevant to the task first. Existing rules bind.
-- For anything beyond a one-line change, restate the problem in one or two plain sentences
-  before coding. Misunderstandings are cheapest to catch here.
-- Before assuming why code is shaped the way it is, check its history (git log/blame, linked
-  issues). Odd-looking code is often deliberate.
-
-## While changing code
-
-- **Bug fixes, always:** reproduce first. Write a test that fails because of the bug, fix the
-  root cause, watch the test pass. No fix without a reproduction unless reproduction is
-  genuinely impossible; then say so.
-- **Performance:** measure before and after, with real numbers.
-- **New or changed behaviour gets a check** that would fail if the behaviour broke. A check
-  asserting only "no exception" or "right type" doesn't count; prefer invariants, round-trips,
-  idempotence or comparison against a simple model.
-- **Existing checks, always:** never delete, skip, loosen or special-case an existing test,
-  type, lint rule or contract to make your change pass. None of these is a reason: "too
-  strict", "flaky", "only an edge case", "fix it later", "everything else passes". If a check
-  looks wrong, stop and say why. If the rule behind it should change, that's the user's
-  decision.
-- **No silencing:** no `type: ignore`, `any`, `eslint-disable`, bare `except: pass`, sleeps or
-  timeouts to paper over races. If one is truly unavoidable, name it in the report.
-- **Agents copy what they see.** Follow the cleanest existing pattern for the job, not the
-  nearest one. Don't introduce a new workaround. If you notice a workaround copied in several
-  places, point it out and propose a lint rule against it.
-- Keep each change small and self-contained, so each step can be verified and reverted.
-
-## Before saying it's done (always)
-
-- Run the project's verification (its `verify.py`, test suite, type checker and linter, or
-  whatever the project uses) **fresh, in this turn**, and show the command and its summary
-  line. Never claim "passes" from an earlier run, from memory, or from a subagent's report.
-- For anything a user can see or use, run the real thing (the app, script or report) and show
-  evidence: a screenshot, the output file, a before/after diff, timings.
-- Say plainly what wasn't verified and why.
-- **Clean up after yourself, always.** Keep track of every process you start (dev servers,
-  watchers, test runners, monitors, background scripts, containers) and stop each one before
-  you finish, unless the user asked for it to keep running. Prefer one-shot commands with a
-  timeout over watch modes and long-lived servers. Remove the scratch files, temporary
-  scripts, debug prints and test data you created, so `git status` shows only the intended
-  changes. Then check that nothing you started is still running. In the final report, list
-  anything deliberately left running and how to stop it.
-
-## Large or long-running work
-
-- Keep durable state in files in the repo (RULES.md, FEATURES.md, ANTIPATTERNS.md, a plan
-  file for multi-step work), not only in the conversation, so a new session or a fresh agent
-  can pick it up.
-- Break the work into small tasks that each end in a verified state.
-- Delegate bounded investigation to subagents so the main context stays clean.
-- Plan with prototypes and evidence rather than long speculative documents. For a real
-  design choice, try two approaches quickly and compare results.
-
-## Turning lessons into checks
-
-- When the user corrects you on something that could happen again, propose making it
-  mechanical, in this order of preference: a type or API that makes the mistake impossible, a
-  lint rule, a test, then a line in ANTIPATTERNS.md. A prose reminder is the last resort.
-- If a bug slips past the checks, add a line to ANTIPATTERNS.md (what went wrong, what should
-  have caught it, the check now added). If the class of bug isn't specific to this project,
-  suggest adding it to this skill.
-
-## When to escalate to the heavy workflows
-
-- Starting something new, or adding a substantial feature: suggest project-new.
-- The project has no real checks and the change touches money, scores, saved data or state:
-  suggest project-upgrade once for that area. Don't force it, and don't widen scope unasked.
-
-## Nelson's own rules (moved from the global CLAUDE.md, 2026-12-01)
-
-### Fixing bugs: root cause before patching (his rule, 2026-11-13)
-Agents fix what they see at face value, because a quick patch turns the check green; the cause keeps producing
-variants, each gets a band-aid, and the code becomes a tangle of special cases. For every bug, failing test or error:
-- **Diagnose before you edit.** Reproduce it, then ask why until you reach the decision or data that is wrong: which
-  assumption broke, which module owns it, what else depends on it.
-- **Look for siblings.** If two or more symptoms share a cause, fix the cause once, not each symptom.
-- **Patch smells mean you stopped too early:** a special case for one input, id or value; a hard-coded constant; a
-  null check or try/catch that hides the problem; a retry, sleep or timeout bump; a loosened assertion; a copy of
-  logic "just for this case". Keep digging, or say plainly why it really is the right fix.
-- **Report the cause, not only the fix,** and add a test that would catch the cause.
+Agents fix what they see, because a quick patch turns the check green; the cause keeps producing variants, each gets a
+band-aid, and the code becomes a tangle of special cases.
+- Reproduce first. Then work out from first principles how the code should behave and why it does not; ask why until
+  you reach the decision or data that is wrong.
+- Look for siblings: symptoms that share a cause are fixed once, at the cause.
+- Patch smells mean you stopped too early: a special case for one input or id, a hard-coded constant, a null check or
+  try/catch that hides the problem, a retry, sleep or timeout bump, a loosened assertion, logic copied "just for this
+  case". Keep digging, or say why it really is the right fix.
 - A stopgap is allowed only when named as one, marked in the code, and the real cause is reported to Nelson.
+- Report the cause, not only the fix.
 
-### Surgical changes and simplicity
-- Touch only what the task requires. Do not refactor, rename, reformat or "improve" code outside the scope, and do not
-  remove or change comments you didn't write.
-- Dead code or unrelated issues you notice: flag them, don't fix them silently. Clean up only the mess you created.
-- Write only the code the request needs: no unrequested features, speculative abstractions or configurability, and no
-  error handling for cases that cannot happen. Match the codebase's existing complexity.
+## Tests and checks
 
-### Language and tooling for new projects (revised 2026-12-01)
-Nelson has no language preference: he neither writes nor reads the code. Choose the language and tooling that fit the
-job and that the model handles well; his familiarity and human readability are not criteria. Whatever the language,
-use it with its strictest checks: full static typing at its strictest setting, a linter, and validated data at every
-boundary (API responses, files, user input, config). Existing projects without strict typing are not migrated unless
-Nelson asks; follow their language and style.
-- **Web front ends:** TypeScript strict rather than plain JS, including single-file HTML apps (compiled into the single
-  file; his decision, 2026-12-01; see the `design-language` skill's house conventions).
-- **No escape hatches:** no `Any`/`any`, `# type: ignore`, `@ts-ignore` or `cast` to silence errors; if truly
-  unavoidable, explain why in a comment.
-- **Done** means the type checker (zero errors), linter and tests all pass, run by you. If something can't be made to
-  pass, say so clearly. (A PostToolUse hook, `~/.claude/hooks/strict_typecheck.py`, already type-checks edited files in
-  projects configured as strict.)
+Tests are the agent's fast feedback loop and the project's executable spec. Every test names, in one line, the harm it
+prevents in business terms ("stops a mark being counted twice").
+- **A bug fix starts with a test that fails because of the bug**, written against the cause, not the symptom. Put it
+  in the existing test for that rule as a new case where one exists; a new test is the last option.
+- **Changed behaviour: change the tests that describe it first.** Order of preference: update the relevant existing
+  test, add a case to an existing test, then add a new test. Behaviour that is removed takes its tests with it.
+- **Changing a test changes the spec, so it is allowed but never silent.** Commit it separately from the code change,
+  with a `Test-change:` line in the message saying what the test guaranteed and why that is no longer right (the
+  requirement changed, or the test was wrong). Never loosen, skip or delete a test just to make the code pass. Tests
+  that guard against harm that cannot be repaired (lost data, wrong content reaching users) need Nelson's word first.
+- A check that only asserts "no exception" or "right type" does not count; prefer invariants, round-trips or a
+  comparison against a simple model.
+- **Checks retire too.** A lint rule or test whose behaviour is gone, or which another check fully covers, is deleted
+  (with a `Test-change:` line). When a lesson becomes a lint rule or test, delete its entry from any lessons or
+  anti-pattern list: the machine now remembers it.
+- **Run what the change touches.** While working, run the related tests (Vitest `--changed`, Jest `--findRelatedTests`,
+  `pytest-testmon`, or the project's own tiers or markers); run the module's tests before each commit and the full
+  suite before a push or a handover.
+- Performance work: measure before and after, with real numbers.
 
-### Line width
-Do not hard-wrap code at 80 columns. About 120 characters is a comfortable default; longer is fine when the line reads
-better whole. Break a line only when the break makes it clearer (a long argument list, a call chain that reads as
-steps), never just to fit; the same goes for string concatenation. Markdown prose still wraps normally.
+## Before saying it is done
+
+- Show the command you ran and its summary line, from this turn.
+- Anything a person will see or use (a screen, report, export, CLI output): run it and look at the result (screenshot,
+  output file). Passing tests do not show that a screen renders correctly.
+- Stop every process you started unless Nelson asked to keep it running (then say how to stop it); put scratch files
+  in the scratchpad, not the repo.
+
+## Language, typing and layout
+
+- Nelson neither writes nor reads the code: choose the language and tooling that fit the job and that the model
+  handles well. Use the strictest checks the language offers (full static typing at its strictest setting, a linter,
+  validated data at every boundary). Web front ends, single-file HTML apps included, use TypeScript strict.
+- Enforce these with configuration, not reminders: strict compiler settings, lint rules that forbid `any`,
+  `@ts-ignore`, blanket `# type: ignore` (for example `@typescript-eslint/no-explicit-any`, `ban-ts-comment`,
+  `linterOptions.noInlineConfig`, ruff `PGH003` / `ANN401`), and a formatter. Set them up when a project starts;
+  existing projects are not migrated unless Nelson asks.
+- Set the formatter's line length to about 120 and let it wrap. Do not break lines by hand with continuation
+  characters (`\` in shell or Python, the PowerShell backtick): they break easily and waste time.
+
+## Long work
+
+- Keep durable state in repo files (a plan, a status note), not only in the conversation, so a new session can pick
+  it up. Break the work into small steps that each end verified and committed.
+- Prototype only where a choice is core or hard to undo and the answer is uncertain; elsewhere take a reasonable
+  default and move on.

@@ -102,7 +102,10 @@ prevents in business terms ("stops a mark being counted twice").
   validated data at every boundary). Web front ends, single-file HTML apps included, use TypeScript strict.
 - Enforce these with configuration, not reminders: strict compiler settings, lint rules that forbid `any`,
   `@ts-ignore`, blanket `# type: ignore` (for example `@typescript-eslint/no-explicit-any`, `ban-ts-comment`,
-  `linterOptions.noInlineConfig`, ruff `PGH003` / `ANN401`), and a formatter. Set them up when a project starts;
+  `linterOptions.noInlineConfig`, ruff `PGH003` / `ANN401`), and a formatter. Set them up when a project starts by
+  copying `templates/` (Python: merge `pyproject-checks.toml`; TypeScript: `tsconfig.json`, `eslint.config.mjs`,
+  `.prettierrc.json`); the `edit_check` hook then type-checks and lints every edited file. For another language, use
+  its strictest equivalent and add it to `templates/` and the hook;
   existing projects are not migrated unless Nelson asks.
 - Set the formatter's line length to about 120 and let it wrap. Do not break lines by hand with continuation
   characters (`\` in shell or Python, the PowerShell backtick): they break easily and waste time.

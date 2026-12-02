@@ -17,7 +17,8 @@ noreply address.
   merges that list into `~/.claude/settings.json` (on the PC `~/.claude/hooks` is a junction to `hooks/`; re-run
   `python hooks/install_hooks.py python` after changing `hooks.json`). `cloud-install.sh` does the same in the cloud.
   - `no_heredoc_scripts.py`: blocks code fed to an interpreter through a heredoc.
-  - `strict_typecheck.py`: type-checks each edited file in projects set to strict.
+  - `edit_check.py`: after each edit, type-checks (projects set to strict) and lints (projects with ruff or eslint
+    config) the edited file; templates in `skills/coding-discipline/templates/`.
   - `commit_check.py`: sends back a commit that weakens tests or checks without a `Test-change:` line.
   - `stop_check.py`: before a turn ends, reminds once about leftover processes, stray new files, untested edits, a
     `STATUS.md` not updated after commits, and new documents missing from the `AGENTS.md` index.

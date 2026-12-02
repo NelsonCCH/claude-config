@@ -1,6 +1,10 @@
-"""PostToolUse hook: after a file edit, run the type checker - but only in projects already set up for strict typing.
+"""PostToolUse hook: after a file edit, type-check and lint it - only in projects set up for it.
 
-Wired in ~/.claude/settings.json (PostToolUse, matcher Edit|Write|MultiEdit). Nelson, 2026-11-09.
+Wired through hooks.json (PostToolUse, matcher Edit|Write|MultiEdit). Nelson, 2026-11-09 (type check), 2026-12-02
+(lint: rules enforced by config, not by an agent remembering them). Templates: skills/coding-discipline/templates/.
+
+Lint: Python runs `ruff check <file>` when the nearest pyproject.toml has [tool.ruff] or a ruff.toml exists;
+JS/TS runs the project's own eslint on the file when an eslint.config.* exists.
 
 - Python file (.py/.pyi): runs when the nearest pyrightconfig.json or pyproject.toml ([tool.pyright]) sets
   typeCheckingMode "strict". Checks the edited file with pyright (project-local .venv first, then PATH).
@@ -8,7 +12,7 @@ Wired in ~/.claude/settings.json (PostToolUse, matcher Edit|Write|MultiEdit). Ne
   compilerOptions.strict true. Runs the project's own node_modules/.bin/tsc --noEmit -p <tsconfig>.
 - Anything else, a project without strict config, or a missing tool: exits 0 silently.
 - Errors are handed back to Claude as additionalContext; the hook never blocks and always exits 0.
-- Off switch: env CLAUDE_STRICT_TYPECHECK=0, or remove the hook entry from settings.json.
+- Off switch: env CLAUDE_STRICT_TYPECHECK=0 (type check and lint).
 """
 import json
 import os
@@ -121,6 +125,39 @@ def check_ts(f: Path) -> tuple[str, str] | None:
     return None
 
 
+JS_EXT = TS_EXT | {".js", ".jsx", ".mjs", ".cjs"}
+
+
+def lint_python(f: Path) -> tuple[str, str] | None:
+    for d in ancestors(f.parent):
+        has = (d / "ruff.toml").is_file() or (d / ".ruff.toml").is_file()
+        pp = d / "pyproject.toml"
+        if not has and pp.is_file():
+            has = "[tool.ruff" in pp.read_text(encoding="utf-8", errors="replace")
+        if not has:
+            continue
+        local = [d / ".venv" / "Scripts" / "ruff.exe", d / ".venv" / "bin" / "ruff"]
+        exe = next((str(p) for p in local if p.is_file()), None) or shutil.which("ruff")
+        if not exe:
+            return None
+        out = run([exe, "check", "--output-format", "concise", str(f)], d, 30)
+        return ("ruff", out) if out else None
+    return None
+
+
+def lint_js(f: Path) -> tuple[str, str] | None:
+    for d in ancestors(f.parent):
+        if not any(d.glob("eslint.config.*")):
+            continue
+        bin_dir = d / "node_modules" / ".bin"
+        exe = next((str(p) for p in [bin_dir / "eslint.cmd", bin_dir / "eslint"] if p.is_file()), None)
+        if not exe:
+            return None
+        out = run([exe, str(f)], d, 80)
+        return ("eslint", out) if out else None
+    return None
+
+
 def main() -> None:
     if os.environ.get("CLAUDE_STRICT_TYPECHECK") == "0":
         return
@@ -131,15 +168,23 @@ def main() -> None:
     f = Path(fp).resolve()
     if not f.is_file():
         return
-    res = check_python(f) if f.suffix in PY_EXT else check_ts(f) if f.suffix in TS_EXT else None
-    if not res:
+    if f.suffix in PY_EXT:
+        results = [check_python(f), lint_python(f)]
+    elif f.suffix in JS_EXT:
+        results = [check_ts(f) if f.suffix in TS_EXT else None, lint_js(f)]
+    else:
         return
-    tool, out = res
+    found = [r for r in results if r]
+    if not found:
+        return
+    out = "\n\n".join(f"{tool} reports problems after this edit:\n{text}" for tool, text in found)
     if len(out) > MAX_OUT:
         out = out[:MAX_OUT] + "\n... (truncated)"
+    tools = ", ".join(t for t, _ in found)
     print(json.dumps({
-        "systemMessage": f"Type errors after editing {f.name} ({tool})",
-        "hookSpecificOutput": {"hookEventName": "PostToolUse", "additionalContext": f"{tool} reports errors after this edit:\n{out}"},
+        "systemMessage": f"Check problems after editing {f.name} ({tools})",
+        "hookSpecificOutput": {"hookEventName": "PostToolUse", "additionalContext": out
+                               + "\nFix the code; do not silence the check (inline disables are not allowed)."},
     }))
 
 

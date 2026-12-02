@@ -1,0 +1,17 @@
+# Strict checks for a new Python project: merge these sections into pyproject.toml.
+# The edit_check hook runs pyright and ruff on each edited file once these are present.
+
+[tool.pyright]
+typeCheckingMode = "strict"
+reportUnnecessaryTypeIgnoreComment = "error"
+
+[tool.ruff]
+line-length = 120
+
+[tool.ruff.lint]
+# E/W/F basics, I imports, B bugbear, UP modern syntax, SIM simplify, RUF ruff-specific (RUF100: unused noqa),
+# ANN annotations (ANN401: no Any), PGH003/PGH004: no blanket "type: ignore" / "noqa".
+select = ["E", "W", "F", "I", "B", "UP", "SIM", "RUF", "ANN", "PGH"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["ANN"]

@@ -14,7 +14,7 @@
   "PostToolUse": [
     {
       "matcher": "Edit|Write|MultiEdit",
-      "hooks": [{"type": "command", "command": "PYTHON \"$HOME/.claude/hooks/strict_typecheck.py\"", "shell": "bash", "timeout": 90}]
+      "hooks": [{"type": "command", "command": "PYTHON \"$HOME/.claude/hooks/edit_check.py\"", "shell": "bash", "timeout": 120}]
     },
     {
       "matcher": "Bash|PowerShell",

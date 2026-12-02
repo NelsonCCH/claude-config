@@ -7,6 +7,11 @@ merge or remove another; a rule that only matters for one kind of task belongs i
 preferences that apply across projects go here, not in memory (memory is per project folder). Rules a machine can
 check go into hooks.
 
+This file and Nelson's own skills live in the **public** repo `C:\Users\Nelson\Documents\GitHub\claude-config` (linked
+into `~/.claude` on his PC; cloned into `~/.claude` by the setup script in cloud sessions). Edit them there, then
+commit and push without asking (his standing permission for this repo), so every session gets the change. Never put
+passwords, keys, tokens or private personal data in that repo.
+
 ## Language
 
 - Everything addressed to Nelson (replies, updates, questions) and every document or report he is meant to read is in

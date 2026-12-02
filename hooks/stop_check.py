@@ -10,7 +10,8 @@ Checks, in the session's working directory:
 2. New untracked files in the git repo, created since the session started (stray scratch files belong in the
    scratchpad; files that belong to the work should be committed).
 3. Commits made this session in a repo with a STATUS.md that was not updated (see the project-method skill).
-4. Code files in the project edited in this turn with no test, lint or type-check command run after the last edit.
+4. New documents (under docs/ or root .md) missing from the AGENTS.md must-read index, in repos with a STATUS.md.
+5. Code files in the project edited in this turn with no test, lint or type-check command run after the last edit.
 Off switch: env CLAUDE_STOP_CHECK=0.
 """
 import json
@@ -115,6 +116,35 @@ def status_not_updated(cwd: Path, since: float) -> bool:
     return not touched and not dirty
 
 
+def unindexed_docs(cwd: Path, since: float) -> list[str]:
+    """Documents added this session that the AGENTS.md must-read index does not mention (project-method skill).
+    Only in repos that follow the skill (they have STATUS.md), so older projects are not nagged."""
+    def git(*args: str) -> list[str]:
+        r = subprocess.run(["git", "-C", str(cwd), *args], capture_output=True, text=True, encoding="utf-8",
+                           errors="replace", timeout=30)
+        return [x.strip().strip('"') for x in r.stdout.splitlines() if x.strip()] if r.returncode == 0 else []
+    top = git("rev-parse", "--show-toplevel")
+    if not top:
+        return []
+    root = Path(top[0])
+    index = root / "AGENTS.md"
+    if not (root / "STATUS.md").is_file() or not index.is_file():
+        return []
+    added = git("log", f"--since=@{int(since)}", "--diff-filter=A", "--format=", "--name-only")
+    added += [line[3:] for line in git("status", "--porcelain", "--untracked-files=all") if line.startswith("?? ")]
+    text = index.read_text(encoding="utf-8", errors="replace").replace("\\", "/")
+    missing = []
+    for rel in dict.fromkeys(a.replace("\\", "/") for a in added):
+        is_doc = rel.startswith("docs/") or ("/" not in rel and rel.endswith(".md"))
+        if not is_doc or rel in {"AGENTS.md", "CLAUDE.md", "README.md", "STATUS.md"} or not (root / rel).exists():
+            continue
+        parts = rel.split("/")
+        folders = ["/".join(parts[:i]) + "/" for i in range(1, len(parts))]
+        if Path(rel).name not in text and not any(f in text for f in folders if f != "docs/"):
+            missing.append(rel)
+    return missing
+
+
 def is_prompt(row: dict) -> bool:
     if row.get("type") != "user" or row.get("isMeta"):
         return False
@@ -166,6 +196,10 @@ def main() -> None:
         if status_not_updated(cwd, start):
             sections.append("This session made commits but STATUS.md was not updated. Rewrite it (where we are, next "
                             "three steps, open questions) and commit, or say why the status did not change.")
+        docs = unindexed_docs(cwd, start)
+        if docs:
+            sections.append("New documents not in the AGENTS.md must-read index (add a line saying when to read each, "
+                            "or delete the document if nobody needs it):\n" + "\n".join(f"- {d}" for d in docs[:MAX_ITEMS]))
         files = new_untracked(cwd, start)
         if files:
             sections.append("New untracked files since this session started (commit them if they belong to the work, "

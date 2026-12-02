@@ -4,6 +4,29 @@ A catalogue, not a prescription. Pick per project, and per part of a project: st
 content that reaches people), light elsewhere. Before recommending for a project of real size, check whether current
 practice for AI-agent development has moved on; add what you learn here.
 
+## Default: spec-driven development
+
+The baseline for Nelson's projects is the spec-driven workflow used by GitHub Spec Kit and Amazon Kiro: project
+principles (our `AGENTS.md` "How we work"), then a spec of behaviour (`SPEC.md`), a technical plan
+(`ARCHITECTURE.md`), tasks (`STATUS.md`), then code. Behaviour in `SPEC.md` is written as concrete examples, which
+become acceptance tests (specification by example; ATDD/BDD). Inside the code, test-first where it helps
+(`coding-discipline`). Adapt the baseline per project with the forces below; do not swap it for something exotic
+without a reason.
+
+## Decisions most projects need (layer 2 checklist)
+
+Nelson does not know these exist; raise the ones that apply, skip the rest out loud.
+- Who the real user is and when they first see something working.
+- The riskiest assumptions, and which get a prototype.
+- Planning horizon: how far ahead to plan in detail.
+- How Nelson reviews each step (demo, sample, screenshot, one-page decision list).
+- Where harm is real (data loss, wrong content to people, money, privacy) and the rigour for those parts only.
+- Platform and hosting, and whether something he already built can be reused (his projects index).
+- Data: where it lives, what must never be lost, backups.
+- Cost: paid APIs, subscriptions, his usage limits.
+- How the project is tested and what "done" means for a step.
+- Life span and who maintains it after delivery.
+
 ## The forces that decide
 
 Ask (or infer from layer 1) these; they pick the approach more than taste does.

@@ -19,7 +19,9 @@ noreply address.
   - `no_heredoc_scripts.py`: blocks code fed to an interpreter through a heredoc.
   - `strict_typecheck.py`: type-checks each edited file in projects set to strict.
   - `commit_check.py`: sends back a commit that weakens tests or checks without a `Test-change:` line.
-  - `stop_check.py`: before a turn ends, reminds once about leftover processes, stray new files and untested edits.
+  - `stop_check.py`: before a turn ends, reminds once about leftover processes, stray new files, untested edits, a
+    `STATUS.md` not updated after commits, and new documents missing from the `AGENTS.md` index.
+  - `session_status.py`: at session start and after compaction, injects the project's `STATUS.md` if it has one.
 - **Not here:** `game-design` stays in the private repo `Game Design Library` (built from design books; kept out of a
   public repo), so cloud sessions do not have it.
 - Spend logs (`spend_log.jsonl`) written by `ask-chatgpt` and `image-gen` are git-ignored and stay on the PC.

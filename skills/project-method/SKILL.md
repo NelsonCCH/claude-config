@@ -47,6 +47,8 @@ Do not plan later versions in detail; they get one line in `STATUS.md` until the
 
 - **Park detail that belongs lower down.** When Nelson (or you) starts on detail a later layer owns, say so in one
   line, note it under "Parked" in `STATUS.md`, and return to the current layer.
+- **Push toward action.** Nelson knows he tends to over-plan without executing; when planning stalls, propose the
+  smallest thing he can try or see.
 - **Stop at good enough.** Each layer has its bar in the table. When the bar is met, say so and move on; another round
   of polish on a planning document is the over-building this skill exists to prevent.
 - **Go back up when reality disagrees.** A prototype fails or the user reacts differently: reopen the higher node,
@@ -74,6 +76,9 @@ Do not plan later versions in detail; they get one line in `STATUS.md` until the
 `AGENTS.md` is loaded by the harness and a SessionStart hook injects `STATUS.md`. Read what the must-read index in
 `AGENTS.md` lists for your task. If the project lacks these files, build a short `STATUS.md` from git history and the
 documents first and show it to Nelson.
+
+A project that already has its own document set and is mid-flight keeps it: follow its `AGENTS.md`, and do not create,
+merge or move its documents to match this skill unless Nelson asks. Apply the document set at a natural restart.
 
 ## References
 

@@ -1,0 +1,28 @@
+{
+ "_doc": "Known model ids; refresh with check_models.py --update after reading the docs for any NEW MODEL.",
+ "checked": "2026-10-05",
+ "openai_image": [
+  "chatgpt-image-latest",
+  "gpt-image-1",
+  "gpt-image-1-mini",
+  "gpt-image-1.5",
+  "gpt-image-2",
+  "gpt-image-2-2026-04-21",
+  "gpt-image-2.5-flare",
+  "gpt-image-2.5-flare-2026-09-08",
+  "gpt-image-2.5-sunburst",
+  "gpt-image-2.5-sunburst-2026-09-08"
+ ],
+ "tripo": [
+  "P1-20260311",
+  "P2-20260801",
+  "tripo-p1",
+  "tripo-v2.5",
+  "tripo-v3.0",
+  "tripo-v3.1",
+  "v2.5-20250123",
+  "v3.0-20250812",
+  "v3.1-20260211",
+  "v3.5-20260815"
+ ]
+}

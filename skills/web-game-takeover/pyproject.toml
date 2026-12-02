@@ -1,0 +1,17 @@
+[project]
+name = "web-game-takeover"
+version = "1.0.0"
+requires-python = ">=3.11"
+dependencies = ["playwright>=1.48"]
+
+[tool.pyright]
+typeCheckingMode = "strict"
+pythonVersion = "3.11"
+
+[tool.ruff]
+line-length = 160
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP"]
+ignore = ["E701", "E702"]

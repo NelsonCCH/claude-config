@@ -1,6 +1,6 @@
 ---
 name: claude-cli-automation
-description: How to call Claude programmatically on Nelson's machine through the local `claude` CLI on his Max subscription instead of the paid Anthropic API - the subprocess pattern, flags, failure modes (session/rate limits, auth, turn limits), CLI-primary/API-fallback architecture and the reference implementation to copy, plus how to spend his monthly API credit on batch jobs (calibrate first, cost levers, balance and spend cap). Use whenever a project, script, pipeline or app on this machine needs to call Claude/an LLM from code, batch-process items with Claude, or choose between the CLI and the API.
+description: How to call Claude programmatically on Nelson's machine through the local `claude` CLI on his Max subscription instead of the paid Anthropic API - the subprocess pattern, flags, failure modes (session/rate limits, auth, turn limits), CLI-primary/API-fallback architecture and the reference implementation to copy, plus how to spend his monthly API credit on batch jobs (calibrate first, cost levers, balance and spend cap). Use whenever a project, script, pipeline or app on this machine needs to call Claude/an LLM from code, batch-process items with Claude, choose between the CLI and the API, or fan out many subagents in a session (one per drawing, file or chapter).
 ---
 
 # Use the local `claude` CLI for cheap automation (Max subscription)
@@ -86,6 +86,15 @@ items) go to the API on that credit; this also spares the Max weekly limit he ne
 - **The credit cannot pay for Claude Code itself.** Tested 2026-12-03: `claude -p --bare` with the same key answers
   "Credit balance is too low" while the Python SDK call with that key succeeds. So credit-funded work is SDK or
   Batch API code, not an unattended Claude Code session; an agentic job (drawing, editing files) stays on Max.
+
+## Repeated subagent work inside a session
+The same cost discipline applies when a session fans out many subagents (one per drawing, chapter or file). A
+general-purpose subagent starts with every tool schema loaded (about 54k tokens); the global `files-worker` agent
+(Read, Write, Edit, Bash, Grep, Glob) starts at about 15k. Bio loc, 2026-12: 22 drawings cost about 460M cache-read
+tokens (subagents plus a main thread that grew to 790k context) before this was measured, and Nelson caught it before the agent did.
+- Use `files-worker` (or a project's own narrow agent) for any job that needs only files and the shell.
+- **Before scaling to more than about ten items, run two or three and measure** their token use (the task result
+  reports it); project the total and cut tool count, reading and round trips before going on.
 
 ## Reference implementation
 The Agentic Research Firm project at `~/Documents/GitHub/Agentic-Research-Firm/scripts/execution_backend.py` has a battle-tested implementation of this pattern (`CLIBackend`, `APIBackend`, `FallbackBackend`) with heartbeats, session-reset-time parsing, partial-cost recovery on mid-run failure, and token-count reverse-estimation for agentic sessions. Copy that file when starting a new project that needs robust Claude automation; don't re-derive it from scratch.

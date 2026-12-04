@@ -23,6 +23,9 @@ noreply address.
   - `stop_check.py`: before a turn ends, reminds once about leftover processes, stray new files, untested edits, a
     `STATUS.md` not updated after commits, and new documents missing from the `AGENTS.md` index.
   - `session_status.py`: at session start and after compaction, injects the project's `STATUS.md` if it has one.
+- **Agents** (`agents/`): global custom subagent types; on the PC `~/.claude/agents` is a junction to it.
+  `files-worker` (files and shell only) is the cheap default for repeated subagent jobs. Agents for one project live
+  in that project's `.claude/agents/`.
 - **Backlog:** deferred work on this setup is in `BACKLOG.md`.
 - **Not here:** `game-design` stays in the private repo `Game Design Library` (built from design books; kept out of a
   public repo), so cloud sessions do not have it.

@@ -23,6 +23,7 @@ skills. Nothing private goes in: no passwords, keys, tokens, personal data, or m
 | A rule or decision for one project | that project's `AGENTS.md` / `CLAUDE.md` |
 | A fact only useful in one project folder on this PC | memory (per folder; never reaches other projects or the cloud) |
 | A rule a machine can check (blocked command, format, leftovers) | a hook in the repo's `hooks/` (see its `README.md`); a checkable rule kept only as prose counts as not done |
+| A custom subagent type (`agents/<name>.md`) | the project's `.claude/agents/` if it serves one project; the repo's `agents/` (junction `~/.claude/agents`) only if any project could use it, since global ones are listed in every session |
 | Who Nelson is, or knowledge he studied | his vault (never auto-loaded: only for lookups, not for steering) |
 
 Not every lesson earns a place. Add one only if it would change what an agent does next time and the mistake is likely

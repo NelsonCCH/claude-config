@@ -83,6 +83,9 @@ items) go to the API on that credit; this also spares the Max weekly limit he ne
   US$10, ask Nelson to read the balance on the Console billing page. The script keeps a running total from
   `response.usage` and stops at its cap. When the credit runs out, calls fail at once with "Credit balance is too
   low": stop cleanly, save what is done, and report what is left.
+- **The credit cannot pay for Claude Code itself.** Tested 2026-12-03: `claude -p --bare` with the same key answers
+  "Credit balance is too low" while the Python SDK call with that key succeeds. So credit-funded work is SDK or
+  Batch API code, not an unattended Claude Code session; an agentic job (drawing, editing files) stays on Max.
 
 ## Reference implementation
 The Agentic Research Firm project at `~/Documents/GitHub/Agentic-Research-Firm/scripts/execution_backend.py` has a battle-tested implementation of this pattern (`CLIBackend`, `APIBackend`, `FallbackBackend`) with heartbeats, session-reset-time parsing, partial-cost recovery on mid-run failure, and token-count reverse-estimation for agentic sessions. Copy that file when starting a new project that needs robust Claude automation; don't re-derive it from scratch.

@@ -1,11 +1,13 @@
 ---
 name: ask-chatgpt
-description: Use OpenAI's models (ChatGPT, GPT Sol / Terra / Luna) for Nelson, from any directory or project - through his flat-rate ChatGPT subscription (Codex CLI, preferred) or his pay-per-token API key. Use when he asks to "ask ChatGPT", "get GPT's opinion", "use Codex", "have another model review / attack / critique this", "third-party review", or to cross-check a plan, document, code, proof or decision with a different AI; and whenever you plan work that could go to spare ChatGPT tokens (bulk checks, labelling, verification passes, independent reviews) or Claude's weekly limit is getting tight. Attaches PDFs, images and text/code files.
+description: Use OpenAI's models (ChatGPT, GPT Sol / Terra / Luna) for Nelson, from any directory or project, through his flat-rate ChatGPT subscription (Codex CLI on his PC); his pay-per-token API key is reserved for image generation and used for text only when he asks for it by name. Use when he asks to "ask ChatGPT", "get GPT's opinion", "use Codex", "have another model review / attack / critique this", "third-party review", or to cross-check a plan, document, code, proof or decision with a different AI; and whenever you plan work that could go to spare ChatGPT tokens (bulk checks, labelling, verification passes, independent reviews) or Claude's weekly limit is getting tight. Attaches PDFs, images and text/code files.
 ---
 
 # Use ChatGPT (subscription via Codex CLI, or API key)
 
-Two routes. Prefer the subscription; the API key costs money per token.
+Text work goes through the subscription (route 1). Nelson keeps his OpenAI API credit for image generation (the
+`image-gen` skill, mostly for his games, since Claude cannot make images); route 2 is only for when he explicitly
+asks for the API on a text task (Nelson, 2026-12-05).
 
 ## Route 1: the ChatGPT subscription through Codex CLI (preferred)
 
@@ -19,8 +21,8 @@ Rules:
 - **Never let Codex review what Codex produced;** Claude reviews Codex's work, and Codex reviews Claude's.
 - When its output feeds a measured pipeline (e.g. an AI check), measure Codex on the same evaluation set first.
 - **Only on his PC.** Codex CLI runs with his ChatGPT login on his machine; a Claude Code web session in Anthropic's
-  cloud container has no Codex login and cannot use this route. There, say so; use route 2 only within its cost rule,
-  or leave the task for a session on his PC.
+  cloud container has no Codex login and cannot use this route. There, say so and leave the task for a session on
+  his PC; do not switch to the API instead.
 - Call it from an empty or task-only folder, never a project root (it reads `AGENTS.md` there and would follow the
   project's agent rules). Pattern used in his projects:
   `codex exec --skip-git-repo-check --ephemeral -s read-only -o last-message.txt - < brief.md`
@@ -28,10 +30,10 @@ Rules:
   the brief to a file first; it must be self-contained.
 - When the quota runs out, Codex reports a usage-limit error: stop, do not retry, note what is left.
 
-## Route 2: the OpenAI API with his key (pay per token)
+## Route 2: the OpenAI API with his key (pay per token, only on his explicit request)
 
-Use when route 1 is unavailable or a feature needs it (e.g. `--web` search at max effort on a long PDF). Works from
-any folder; everything is below.
+Not a fallback for route 1: use it for text only when Nelson asks for the API by name. Works from any folder;
+everything is below.
 
 ### Where the key is
 

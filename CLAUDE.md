@@ -65,9 +65,9 @@ passwords, keys, tokens or private personal data in that repo. Before adding or 
   agree / partly / disagree with a reason. Accepting every point means the thinking stopped. This holds for any
   reviewer outside this conversation: another vendor's model (ChatGPT, Gemini), another Claude model (Fable, Sonnet),
   or a fresh subagent of the same model. Each is useful because it sees the issue with a clear head, and limited for
-  the same reason: it lacks the project's history and context, so its view is tunnel vision as often as insight. Use
-  one only when the stakes justify it (an outside model is not always available); deciding what to adopt stays with
-  the main agent.
+  the same reason: it lacks the project's history and context, so its view is tunnel vision as often as insight.
+  Deciding what to adopt stays with the main agent. His ChatGPT subscription (Codex CLI on his PC) is both an
+  independent reviewer and spare labour he wants used up each week: see the `ask-chatgpt` skill for when and how.
 - **When a request has more than one reading:** if the choice is technical and easy to undo, pick one, state the
   assumption in one line and carry on. If it changes what he gets (scope, behaviour users see), costs money, or is hard
   to undo, ask first.

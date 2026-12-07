@@ -69,6 +69,18 @@ When Nelson agrees to a conclusion, the same reply lands it: `DECISIONS.md`, the
 it implies in `STATUS.md` "Next", and a final line `已落地於：<files>`. A direction that can only live as text still
 lands, in `BRIEF.md` or `ARCHITECTURE.md`, which every agent reads; text in a record or the chat does not act.
 
+## The work list
+
+`STATUS.md` "Next" is the project's only ordered work list; no other file holds to-dos (no open-items file, no
+notes or remarks sections). Anyone starting a session takes the first item not blocked and needs no other judgement.
+- Each item has a stable ID and one line; its details live in the spec or record it points to. The order is the
+  arrangement of IDs: inserting moves items, never renumbers them.
+- The current phase is itemised; later phases are one line each, broken down when they start.
+- New work lands in the same reply that agrees it, at its place in the order (by dependency and the approved plan),
+  not at the bottom. Ask Nelson only when the insertion delays something he expects or changes what he gets.
+- Work that waits on a trigger (material arriving, a decision) goes to "Parked" with the trigger named; work that
+  must happen before a milestone is an item placed before that milestone.
+
 ## Consolidation: how documents shrink
 
 Agents rewrite, move and delete documents without asking; git keeps every version, so nothing is lost. Nelson

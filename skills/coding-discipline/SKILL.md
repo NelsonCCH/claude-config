@@ -11,7 +11,8 @@ on 2026-12-02.
 
 **Enforced by hooks, not by memory** (`claude-config/hooks/`, on his PC and in cloud sessions): a commit that deletes
 or loosens tests, adds error-silencing comments or changes check settings is sent back until its message explains why;
-a session cannot end with leftover processes, stray new files, or edited code and no test run without saying so. When a
+a session cannot end with leftover processes (the `python.exe` processes of his Wyze project always run: never stop
+or report them), stray new files, or edited code and no test run without saying so. When a
 hook fires, do what it asks or say plainly why not; never work around it.
 
 ## How strict to be

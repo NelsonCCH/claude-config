@@ -110,6 +110,13 @@ that only grow. So:
 - Code that will be kept (project and app code, reusable scripts, scripts he asks for): load the `coding-discipline`
   skill first. One-off helper scripts you write for your own task are exempt.
 - Scripts go to a file, never through a heredoc (a hook enforces it).
+- While background agents run, start every piece of work that does not depend on them; serialise only sessions that
+  edit the same files. Never sit waiting.
+- When he leaves work running unattended, keep going through the plan past gates (prepare the evidence, never
+  self-approve), stop at the weekly-usage cap he set and ask him about the next week; while budget remains, never
+  postpone work to a later date on your own.
+- Report progress unprompted at natural points (a step or gate done, session start, after long background work):
+  where we stand, what is done, what is next, a few concrete details. Short and self-contained; he reads on his phone.
 
 ## New project: decide the development method first (his rule, 2026-11-29)
 

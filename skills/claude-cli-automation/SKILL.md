@@ -96,5 +96,12 @@ tokens (subagents plus a main thread that grew to 790k context) before this was 
 - **Before scaling to more than about ten items, run two or three and measure** their token use (the task result
   reports it); project the total and cut tool count, reading and round trips before going on.
 
+## Usage limits and heavy windows
+- Fable usage counts toward the overall Claude weekly limit (its separate bar notwithstanding): never suggest Fable to
+  save quota. When weekly usage is high, offload to his ChatGPT subscription (`ask-chatgpt`) or the API credit.
+- When he opens a big budget window, run independent workstreams in parallel, still pilot before scaling, give every
+  iterating workstream a stop rule, and give each new job of more than a few rounds to a fresh session or subagent: a
+  reused long session re-reads its huge context every turn and costs several times more (Bio loc, 2026-12-05).
+
 ## Reference implementation
 The Agentic Research Firm project at `~/Documents/GitHub/Agentic-Research-Firm/scripts/execution_backend.py` has a battle-tested implementation of this pattern (`CLIBackend`, `APIBackend`, `FallbackBackend`) with heartbeats, session-reset-time parsing, partial-cost recovery on mid-run failure, and token-count reverse-estimation for agentic sessions. Copy that file when starting a new project that needs robust Claude automation; don't re-derive it from scratch.

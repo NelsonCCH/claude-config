@@ -10,6 +10,11 @@ Flags, in the commit just made:
 - error-silencing added anywhere (`# type: ignore`, `@ts-ignore`, `eslint-disable`, `as any`, ...);
 - a lint, type-check, formatter or test-runner settings file changed.
 If any are found and the message has no `Test-change:` line, Claude is told to amend the message and report it.
+
+Second check (Nelson, 2026-12-07): a commit that adds a dated entry to a project's `DECISIONS.md` must also change that
+project's `STATUS.md`, so an agreed point reaches the work list the next agent reads (project-method). Twice in one
+session decisions were landed in DECISIONS.md only, although CLAUDE.md asks for STATUS too. A decision that makes no
+work says so with a `Status-change: none, <why>` line.
 Off switch: env CLAUDE_COMMIT_CHECK=0.
 """
 import json
@@ -104,6 +109,30 @@ def findings(repo: Path) -> list[str]:
     return list(dict.fromkeys(out))
 
 
+DATED_ENTRY = re.compile(r"^([+-])\s*-\s+(\d{4}-\d{2}-\d{2}[^:]*):")
+
+
+def decisions_without_status(repo: Path) -> list[str]:
+    """Folders whose DECISIONS.md gained a dated entry in HEAD while their STATUS.md did not change. An entry counts as
+    new when its date and label ("2026-12-07 L9 (Nelson)") were not on a removed line: rewording an old entry is not new."""
+    changed = set(git(repo, "show", "HEAD", "--format=", "--name-only", "--no-renames").splitlines())
+    out: list[str] = []
+    for path in sorted(p for p in changed if Path(p).name == "DECISIONS.md"):
+        diff = git(repo, "show", "HEAD", "--format=", "--unified=0", "--no-color", "--", path)
+        added: set[str] = set()
+        removed: set[str] = set()
+        for line in diff.splitlines():
+            m = DATED_ENTRY.match(line)
+            if m and not line.startswith(("+++", "---")):
+                (added if m.group(1) == "+" else removed).add(m.group(2).strip())
+        if not added - removed:
+            continue
+        status = str(Path(path).with_name("STATUS.md")).replace("\\", "/")
+        if status not in changed:
+            out.append(f"{path} has a new decision but {status} is not in this commit")
+    return out
+
+
 def main() -> None:
     if os.environ.get("CLAUDE_COMMIT_CHECK") == "0":
         return
@@ -118,6 +147,18 @@ def main() -> None:
     stamp, parents, message = head.split("\n", 2)
     if time.time() - int(stamp) > 300 or len(parents.split()) > 1:
         return  # commit did not just happen, or it is a merge
+    if not re.search(r"^Status-change:", message, re.M):
+        missing = decisions_without_status(repo)
+        if missing:
+            listing = "\n".join(f"- {m}" for m in missing)
+            print(json.dumps({"decision": "block", "reason": (
+                "commit_check hook: a new decision was recorded without updating the work list.\n"
+                f"{listing}\n"
+                "An agreed point lands in DECISIONS.md (why), the document it changes, and STATUS.md (the work item it "
+                "adds, settles or removes). Update STATUS.md and amend the commit (`git commit --amend`), or, if the "
+                "decision creates or changes no work, add a line `Status-change: none, <why>` to the message.\n"
+                f"Repo: {repo}")}))
+            return
     if re.search(r"^Test-change:", message, re.M):
         return
     found = findings(repo)

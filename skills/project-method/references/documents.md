@@ -95,6 +95,12 @@ When Nelson asks to adopt this set in a running project:
 3. Build `ARCHITECTURE.md` (system map) and `STATUS.md` from the current truth (code, tests, latest decisions), not
    from old plans.
 4. Migrate, update every link and the `AGENTS.md` index in the same commit, then run the project's tests.
+   **Never add a copy.** Much is usually already written down somewhere (Bio loc app: every requirement in
+   `RULES.md`, a routing page in `docs/MAP.md`). Prefer reshaping or renaming an existing document into a set file
+   over writing a new one. A new living file is created only in the same commit that deletes or freezes every
+   document it replaces. Digesting means comparing an old document with the living files and adding only the missing
+   lines into the existing file that owns them; never a summary document.
+   One project has one home for living documents, in the folder agents start in; other repos keep code or records.
 5. Check with a fresh agent given only the always-read files: can it say where we are, what comes next, and how the
    part it would work on serves the main flow? If not, fix the map before deleting more.
 

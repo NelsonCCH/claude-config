@@ -13,6 +13,7 @@ Checks, in the session's working directory:
 4. New documents (under docs/ or root .md) missing from the AGENTS.md must-read index, in repos with a STATUS.md.
 0. The turn's final reply is mostly English (any folder), unless Nelson asked for English in his last prompt.
 5. Code files in the project edited in this turn with no test, lint or type-check command run after the last edit.
+6. Living documents (AGENTS, BRIEF, ARCHITECTURE, SPEC, DECISIONS, STATUS) over their line cap, if touched this session.
 Off switch: env CLAUDE_STOP_CHECK=0.
 """
 import json
@@ -146,6 +147,34 @@ def unindexed_docs(cwd: Path, since: float) -> list[str]:
     return missing
 
 
+# Living documents and their line caps (project-method references/documents.md). A cap is where to cut or split.
+DOC_CAPS = {"AGENTS.md": 120, "BRIEF.md": 80, "ARCHITECTURE.md": 150, "SPEC.md": 300, "DECISIONS.md": 200,
+            "STATUS.md": 60}
+
+
+def oversize_docs(cwd: Path, since: float) -> list[str]:
+    """Living documents over their cap that this session changed (committed or uncommitted). Only in repos that follow
+    the skill (they have STATUS.md), and only when touched, so an old oversize file nags the session that grows it."""
+    def git(*args: str) -> str:
+        r = subprocess.run(["git", "-C", str(cwd), *args], capture_output=True, text=True, encoding="utf-8",
+                           errors="replace", timeout=30)
+        return r.stdout if r.returncode == 0 else ""
+    top = git("rev-parse", "--show-toplevel").strip()
+    if not top or not (Path(top) / "STATUS.md").is_file():
+        return []
+    root = Path(top)
+    touched = set(git("log", f"--since=@{int(since)}", "--format=", "--name-only").split())
+    touched |= {line[3:].strip('"') for line in git("status", "--porcelain").splitlines()}
+    found = []
+    for name, cap in DOC_CAPS.items():
+        path = root / name
+        if name in touched and path.is_file():
+            lines = len(path.read_text(encoding="utf-8", errors="replace").splitlines())
+            if lines > cap:
+                found.append(f"{name}: {lines} lines (cap {cap})")
+    return found
+
+
 def is_prompt(row: dict) -> bool:
     if row.get("type") != "user" or row.get("isMeta"):
         return False
@@ -254,6 +283,11 @@ def main() -> None:
         if docs:
             sections.append("New documents not in the AGENTS.md must-read index (add a line saying when to read each, "
                             "or delete the document if nobody needs it):\n" + "\n".join(f"- {d}" for d in docs[:MAX_ITEMS]))
+        big = oversize_docs(cwd, start)
+        if big:
+            sections.append("Living documents over their size cap (rewrite them shorter: cut what is done, stale or "
+                            "stated elsewhere, move reports to docs/frozen-records-do-not-edit/; see project-method "
+                            "references/documents.md \"Consolidation\"):\n" + "\n".join(f"- {b}" for b in big))
         files = new_untracked(cwd, start)
         if files:
             sections.append("New untracked files since this session started (commit them if they belong to the work, "

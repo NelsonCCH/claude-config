@@ -1,6 +1,6 @@
 ---
 name: project-method
-description: How to lead Nelson from a vague project idea down to code - a decision tree walked one layer at a time, where the agent says which layer we are on, what it decides, what is still unknown (including decisions he does not know exist), compares approaches and recommends, keeps him out of detail that belongs to a later layer, and stops each layer when it is good enough. Fixes the project's document set (brief, spec, architecture, decisions, status, agent guide with a must-read index) and how it stays current across sessions. Use when he starts a new project or a large feature, says "I have an idea", "let's build", "new project", "how should we approach this", "where are we", "what's next"; when a project needs re-planning; when writing a plan, spec or proof-of-concept; when adding or reorganising project documents; and when picking up a multi-session project.
+description: How to lead Nelson from a vague project idea down to code - a decision tree walked one layer at a time, where the agent says which layer we are on, what it decides, what is still unknown (including decisions he does not know exist), compares approaches and recommends, keeps him out of detail that belongs to a later layer, and stops each layer when it is good enough. Fixes the project's document set (brief, spec, system map, decisions, status, agent guide with a must-read index, frozen records), how an agreed point lands in it, and how documents are kept small (size caps, consolidation, deletion). Use when he starts a new project or a large feature, says "I have an idea", "let's build", "new project", "how should we approach this", "where are we", "what's next"; when a project needs re-planning; when writing a plan, spec or proof-of-concept; when adding, reorganising, cleaning up or deleting project documents; when documents pile up or agents lose the thread, forget decisions or build things that are never used; and when picking up a multi-session project.
 ---
 
 # Project method: walk the decision tree with Nelson
@@ -22,13 +22,14 @@ The root is the idea; each layer down is more specific; the leaves are functions
 | 1 Intent | User, problem, what success looks like, non-goals, budget, life span, cost of being wrong, riskiest assumptions | `BRIEF.md` (Chinese, short, full plain sentences) | Every line is answered or marked as an assumption |
 | 2 Approach | How we work: the method mix, what to prove first, how Nelson reviews, rigour per part | `AGENTS.md` "How we work" (about 30 lines) | The riskiest assumptions each have a plan: a prototype or "accept and move on" |
 | 3 Scope | First version a real user can try; not-building list | `SPEC.md` | Each line is one behaviour in plain words with one or two concrete examples; Nelson kept or dropped every line |
-| 4 Shape | Platform, data, structure, main tools | `ARCHITECTURE.md` (1-2 pages) | The first version can be built without a new big choice |
+| 4 Shape | Platform, data, structure, main tools; the system map: the user's main flow, which part serves which step, how parts connect | `ARCHITECTURE.md` (1-2 pages, read by every agent) | The first version can be built without a new big choice, and every planned part has a place on the main flow |
 | 5 Plan | Steps, each ending in something Nelson can see or use | `STATUS.md` | The next three steps are clear; later ones are one line each |
 | 6 Build | Code | code and tests; see `coding-discipline` | The spec's examples pass |
 
-Every decision, at any layer, also goes into `DECISIONS.md` in one or two lines with its reason. Research notes and
-prototype reports go to `docs/research/` and `docs/spikes/`, are frozen once written, and are cited from decisions.
-Templates and upkeep rules: `references/documents.md`.
+Every decision, at any layer, also goes into `DECISIONS.md` in one or two lines with its reason. Research notes,
+prototype reports, reviews and evidence are **records**: they go under `docs/frozen-records-do-not-edit/`, are frozen
+once written, are never read at session start, and are cited from decisions. Templates, size caps and upkeep rules:
+`references/documents.md`.
 
 The planning documents for the first version are done when layers 1-4 are good enough **for the first version only**.
 Do not plan later versions in detail; they get one line in `STATUS.md` until their turn.
@@ -41,7 +42,11 @@ Do not plan later versions in detail; they get one line in `STATUS.md` until the
 3. **Get the missing facts the cheapest way:** ask Nelson business questions, research, or a prototype.
 4. **Bring two or three options practitioners actually use**, plain pros and cons for this project, and a
    recommendation. When Nelson proposes his own way, say whether a standard way exists and how it compares.
-5. **He decides; record it,** then say which node comes next and why.
+5. **He decides; land it in the same reply,** then say which node comes next and why. Landing means: the decision
+   and its reason in `DECISIONS.md`; the living document it changes (`BRIEF`, `ARCHITECTURE`, `SPEC`) updated, so a
+   direction change reaches every later agent; any work it implies in `STATUS.md` "Next"; and the reply ends with
+   `已落地於：<files>`. A conclusion left only in the chat, or only in a record nobody reads at start, is lost; the
+   receipt line lets Nelson see at a glance when a landing was skipped.
 
 ## Keep the boundary
 
@@ -74,7 +79,18 @@ Do not plan later versions in detail; they get one line in `STATUS.md` until the
 - **A passing suggestion is not a requirement.** When a remark from Nelson, a reviewer or a document enters a spec,
   write its scope with it (optional, reference only, applies to what).
 - **A reviewer's new feature is a scope change:** it goes through `SPEC.md` keep-or-drop like any other.
-- **Each fact lives in one file.** No duplicates, translated twins or generated ledgers.
+- **Each fact lives in one file.** No duplicates, translated twins or generated ledgers. Bio loc had three copies of
+  its user stories (about 100 KB each) that drifted apart; agents followed whichever copy they opened.
+- **Documents must shrink as well as grow.** Bio loc reached about 400 markdown files (4.7 MB, five times what an
+  agent can hold) in two weeks because nothing was ever deleted; agents then lost the main thread, forgot decisions
+  and built parts nobody wired in. Keep the closed set, the size caps and the consolidation step in
+  `references/documents.md`. Agents rewrite, move and delete documents without asking (git keeps every version);
+  Nelson approves decisions, not tidying.
+- **A part is done when the main flow uses it.** Done means wired into the running product and covered by an
+  end-to-end test of the user's flow, not "built and unit-tested".
+- **Elicitation documents are scaffolding.** Requirement interviews, white papers and early direction papers are
+  deleted once digested, after checking that every non-goal, every rejected option with its reason, and every "why"
+  is in `BRIEF.md` or `DECISIONS.md`; otherwise a later agent re-proposes what Nelson already rejected.
 
 ## Picking up an existing project
 
@@ -83,7 +99,8 @@ Do not plan later versions in detail; they get one line in `STATUS.md` until the
 documents first and show it to Nelson.
 
 A project that already has its own document set and is mid-flight keeps it: follow its `AGENTS.md`, and do not create,
-merge or move its documents to match this skill unless Nelson asks. Apply the document set at a natural restart.
+merge or move its documents to match this skill unless Nelson asks. Apply the document set at a natural restart, or
+when he asks, following "Migrating a project mid-flight" in `references/documents.md`.
 
 ## References
 

@@ -1,47 +1,108 @@
 # The project's documents and how they stay current
 
-Projects run for weeks across many sessions and compactions. Anthropic's guidance for long-running agents: a progress
-file, a feature list with pass status, one feature at a time, a commit per step, and git as the history. Our files map
-onto that. History lives in git, never in a document.
+Projects run for weeks across many sessions and compactions, and every session starts with no memory. Practitioners
+converge on the same few kinds of document (Anthropic's long-running agent harness: progress file, feature list with
+pass status, git as history; Cline's Memory Bank; Kiro's steering files; ADRs for decisions). Our set is that common
+core. It fails in two ways if left alone: new document types get invented, and nothing is ever deleted, until the
+documents outgrow what an agent can hold (Bio loc: about 400 files, 4.7 MB, in two weeks). Long context windows do
+not fix this: agents degrade well before the window is full ("context rot"). So the set is closed, documents have
+size caps, and deletion is part of the work.
 
-## The set
+## Two classes, with opposite rules
 
-All at the repo root except research and spikes. Each starts with one line: purpose, reader, when to read.
-
-| File | Holds | Rules |
+| Class | What | Rules |
 |---|---|---|
-| `AGENTS.md` | How we work (method, rigour, review), project rules, the must-read index | Under about 100 lines. No status, no changelog. Loaded by the harness every session |
-| `BRIEF.md` | Problem, user, success, non-goals, constraints, riskiest assumptions | Short, Chinese, full plain sentences with no unexplained terms (Nelson reads it). Marked "direction, not spec" |
-| `SPEC.md` | One line per behaviour the user sees, each with one or two concrete examples and a status (`todo` / `passes`); the not-building list | Chinese (Nelson keeps or drops lines). The examples become acceptance tests. Only the current version in detail |
-| `ARCHITECTURE.md` | Components, data, main tools, and why | 1-2 pages, English |
-| `DECISIONS.md` | Date, layer, decision, reason; one or two lines each | Append only. A reversed decision is struck through with the new one below |
-| `STATUS.md` | Where we are on the tree, next three steps, open questions for Nelson, parked items, risks; later phases one line each | One page. Rewritten, never appended. Injected at every session start and after compaction |
-| `docs/research/`, `docs/spikes/` | Research notes, prototype reports | Frozen once written; cited from `DECISIONS.md` |
+| **Living** | The files in "The set" below | Read at session start or when the index says. Size-capped. When out of date, **rewritten**, not appended to. Exactly one copy of each fact |
+| **Record** | Research notes, prototype reports, reviews, gate evidence, run logs, the lessons log | Live under `docs/frozen-records-do-not-edit/`. Frozen once written; never read at session start; read only when a decision cites them or their own header says when. Never pruned, edited or acted on outside the trigger their header names |
 
-Anything else must justify itself: who reads it, and when. Agent-facing files are English; files Nelson reads are
-Chinese; never both.
+The class is carried by the **path**, not only by prose: an agent with a crowded context still sees the folder name
+in every listing, search hit and link. Folder and file names say what is inside and what to do with it, in a few
+plain words (`frozen-records-do-not-edit/prototype-reports/`, `lessons-log-for-end-of-project-review.md`), not a
+one-word label (`docs/misc/`) and not a sentence (long paths break on Windows and get retyped in every link).
+
+Every document, either class, starts with one line: purpose, reader, when to read, and when it may be deleted.
+
+## The set (living)
+
+All at the repo root. Each line's cap is the point to split or cut, not a target.
+
+| File | Holds | Rules | Cap |
+|---|---|---|---|
+| `AGENTS.md` | How we work (method, rigour, review), project rules, the must-read index | No status, no changelog. Loaded by the harness every session | ~120 lines |
+| `BRIEF.md` | Problem, user, success, non-goals, constraints, riskiest assumptions | Chinese, full plain sentences with no unexplained terms (Nelson reads it). Marked "direction, not spec" | ~80 lines |
+| `ARCHITECTURE.md` | The system map: the user's main flow step by step, which part serves each step, how parts connect, data, main tools, and why | English. Read by every agent, so each knows how its piece serves the whole. Rewritten when the direction changes | ~150 lines |
+| `SPEC.md` | One line per behaviour the user sees, each with one or two concrete examples and a status (`todo` / `passes`); the not-building list | Chinese (Nelson keeps or drops lines). The examples become end-to-end acceptance tests. Only the current version in detail; split by area past the cap | ~300 lines |
+| `DECISIONS.md` | "Current": date, layer, decision, reason, one or two lines each. "Rejected, do not retry": option, why it failed or was refused | When a decision is replaced, the new one goes in "Current" and the old one leaves it (git keeps it); if the old one teaches what not to retry, it becomes one line under "Rejected" | ~200 lines |
+| `STATUS.md` | Where we are on the tree, next three steps, open questions for Nelson, parked items, risks; later phases one line each | One page. Rewritten, never appended. Injected at every session start and after compaction | ~60 lines |
+
+**No other document types.** Something to track goes into one of these or into a record. Roadmaps go to `STATUS.md`
+(later phases one line each); open items and to-dos to `STATUS.md` "Next" and "Parked" (or GitHub Issues if they
+outgrow a page); handoffs are a rewrite of `STATUS.md`; white papers and direction papers become `BRIEF.md`,
+`ARCHITECTURE.md` and `DECISIONS.md`. A kind of information that truly fits nowhere needs Nelson's yes and a change
+to this file first.
+
+Agent-facing files are English; files Nelson reads are Chinese; never both.
+
+## Allowed records
+
+- `prototype-reports/`, `research-notes/`, `review-reports/`, `gate-evidence/`: written once at the end of the work
+  they report; cited from `DECISIONS.md`.
+- `lessons-log-for-end-of-project-review.md`: Nelson's choice (Bio loc, 2026-12-01). Agents append process mistakes
+  (what happened, cost, evidence); nobody acts on entries during the project. At the end Nelson and Claude review it
+  and move what holds beyond the project into his global `CLAUDE.md`, skills or hooks. Optional per project.
+- Requirement-interview transcripts and early direction papers, only until digested (see "Consolidation").
 
 ## The must-read index
 
 Two tiers, in `AGENTS.md`:
-1. **Always:** `AGENTS.md` itself and `STATUS.md`. Both arrive automatically; keep them small, since every session
-   pays for them.
-2. **Read when:** one line per other document saying when it is needed, for example
-   `ARCHITECTURE.md` - before changing data, structure or tools. A folder may have one line
-   (`docs/research/` - when a decision cites it).
+1. **Always:** `AGENTS.md`, `STATUS.md` (both arrive automatically) and `ARCHITECTURE.md`. Keep them small, since
+   every session pays for them.
+2. **Read when:** one line per other living document saying when it is needed, and one line for the records folder
+   (`docs/frozen-records-do-not-edit/` - only when a decision cites a record or a record's header says so).
 
-Keep it current:
-- A new document gets its index line in the same commit (the Stop hook reminds when a new file under `docs/` or a
-  new root `.md` is not mentioned in `AGENTS.md`).
-- Each time `STATUS.md` is rewritten, glance at the index: remove lines for documents nobody needs any more and
-  delete or archive those documents.
-- When an agent finds a document wrong, fix it at once or note it in `STATUS.md` open questions.
+A new document gets its index line in the same commit (the Stop hook reminds when a new file under `docs/` or a new
+root `.md` is not mentioned in `AGENTS.md`).
+
+## Landing an agreed point
+
+When Nelson agrees to a conclusion, the same reply lands it: `DECISIONS.md`, the living document it changes, work
+it implies in `STATUS.md` "Next", and a final line `已落地於：<files>`. A direction that can only live as text still
+lands, in `BRIEF.md` or `ARCHITECTURE.md`, which every agent reads; text in a record or the chat does not act.
+
+## Consolidation: how documents shrink
+
+Agents rewrite, move and delete documents without asking; git keeps every version, so nothing is lost. Nelson
+approves decisions, not tidying. Run a consolidation pass at every phase end or gate, and whenever a living document
+passes its cap (the Stop hook names it):
+1. Rewrite each living document over its cap: cut what is done, stale or said elsewhere.
+2. Merge duplicates into the one file that owns the fact; delete the other copies.
+3. Move finished reports and evidence into `docs/frozen-records-do-not-edit/`.
+4. Delete documents about features that no longer exist, and ones whose content is better stated elsewhere.
+5. **Digest before deleting** elicitation material (interviews, white papers, direction papers): every non-goal,
+   every rejected option with its reason, and every "why" behind a requirement must be in `BRIEF.md` or
+   `DECISIONS.md` first; add what is missing, then delete.
+6. Check the index lines still point at real files.
+
+Keep only what someone will read at a named moment. "Might be useful one day" is what git history is for.
+
+## Migrating a project mid-flight
+
+When Nelson asks to adopt this set in a running project:
+1. Inventory every document: class, owner fact, keep / merge into / move to records / delete. Show Nelson only the
+   decisions that change what he gets or what he wrote with his own hands.
+2. Do not disturb live work: first commit or let finish what other sessions are doing; never move a file another
+   running session is editing; work on a branch or in small commits, each leaving the project usable.
+3. Build `ARCHITECTURE.md` (system map) and `STATUS.md` from the current truth (code, tests, latest decisions), not
+   from old plans.
+4. Migrate, update every link and the `AGENTS.md` index in the same commit, then run the project's tests.
+5. Check with a fresh agent given only the always-read files: can it say where we are, what comes next, and how the
+   part it would work on serves the main flow? If not, fix the map before deleting more.
 
 ## Hooks that enforce this (claude-config `hooks/`)
 
 - `session_status.py` (SessionStart, also after compaction): injects `STATUS.md` when the repo has one.
-- `stop_check.py` (Stop): reminds once when this session committed but did not update `STATUS.md`, and when a new
-  document is missing from the `AGENTS.md` index.
+- `stop_check.py` (Stop): reminds once when this session committed but did not update `STATUS.md`, when a new
+  document is missing from the `AGENTS.md` index, and when a living document this session touched is over its cap.
 
 Stop there: no generators, sync engines or read tracking; they cost more than the drift they prevent.
 
@@ -59,12 +120,24 @@ Risks: ...
 Later phases: one line each.
 ```
 
+`ARCHITECTURE.md` main flow:
+```
+Main flow (teacher):
+1. Picks topics and difficulty  -> ui/paper-builder  -> calls assembly
+2. Gets a draft paper           -> assembly (reads question bank, figure engine)
+3. Exports to Word              -> export
+Parts not on this flow: none (a part with no step here is unused; wire it in or delete it).
+```
+
 `SPEC.md` line:
 ```
 - [todo] Teacher exports a paper to Word. Example: 10 chosen questions -> one .docx with the answers on a separate page.
 ```
 
-`DECISIONS.md` line:
+`DECISIONS.md` lines:
 ```
+## Current
 - 2026-12-02 L2: build the thinnest end-to-end version first, because the teacher's needs are unclear until he uses it.
+## Rejected, do not retry
+- 2026-12-03 Keyword matching to mark free-text answers: the prototype missed most paraphrased answers; AI marking instead.
 ```

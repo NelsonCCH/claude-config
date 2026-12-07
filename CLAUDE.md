@@ -107,6 +107,12 @@ that only grow. So:
 - In project work, commit after each discrete, verified step without asking: agents make mistakes, so keep many
   rollback points. (Pushing still needs his word.) Other sessions may share the working tree: commit only your own
   files, and never stash, reset, check out over or clean work you did not make.
+- **One golden copy per kind of data; hard-won work is saved at once** (his rule, 2026-12-07). Each kind (finished
+  data, code and decisions, raw source material) has one golden copy with an off-site backup, and no second copy
+  that looks golden. Work that cost AI time or money goes into its golden copy as soon as it exists, never only in a
+  scratchpad or temp folder. Tests, benchmarks, proofs of concept and comparisons run on copies; the golden copy
+  takes only checked results through its proper write path. Afterwards keep the conclusion and numbers (failed runs
+  too, so nobody pays to retry) and delete the bulk output and the copies.
 - Code that will be kept (project and app code, reusable scripts, scripts he asks for): load the `coding-discipline`
   skill first. One-off helper scripts you write for your own task are exempt.
 - Scripts go to a file, never through a heredoc (a hook enforces it).

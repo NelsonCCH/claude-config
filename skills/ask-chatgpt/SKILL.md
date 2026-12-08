@@ -11,7 +11,10 @@ asks for the API on a text task (Nelson, 2026-12-05).
 
 ## Route 1: the ChatGPT subscription through Codex CLI (preferred)
 
-Nelson pays a flat US$20/month for ChatGPT; its weekly quota is generous and unused quota is waste. Its purposes
+Nelson pays a flat US$20/month for ChatGPT (Plus, not Pro); unused quota is waste, but it is small next to his Claude
+plan: a 6-lane generation run at high effort used up what was left of it in 3 minutes (2026-12-08). Before a long or
+parallel run, check the remaining usage and size the run to it; a run that hits the limit stalls until the reset
+time Codex names. Its purposes
 (Nelson, 2026-12-05):
 1. **Independent second opinion** that covers Claude's blind spots when Claude reviews its own work.
 2. **Spare labour:** give it suitable work (bulk checks, labelling, verification passes) and use the quota up each

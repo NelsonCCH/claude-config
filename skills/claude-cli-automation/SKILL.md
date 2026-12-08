@@ -55,6 +55,12 @@ def run_claude(prompt: str, model: str = "sonnet", effort: str = "medium",
 - `--allowedTools Read,Write,Bash,WebSearch,...` — pre-approve tools for non-interactive runs
 - `--no-session-persistence` — don't write to `~/.claude/sessions/` (cleaner for automation)
 - `--bare` — **do NOT use for Max-subscription work**: it skips `.claude` config and switches to API-key auth, defeating the whole point
+- **Plain one-shot calls (extraction, classification, drafting) add `--tools "" --setting-sources "" --system-prompt "<short role>"`.**
+  Tested 2026-12-08 (Thesis monitor): without them, Nelson's global Stop hook adds a second turn, so
+  `--max-turns 1` fails with `subtype: error_max_turns` even on a trivial prompt (the answer is lost, the cost is
+  not), and every call carries about 50k tokens of Claude Code's own system prompt and tool schemas. With them: one
+  turn, under 1k tokens of overhead. Auth still comes from the Max login. Agentic jobs that need tools or project
+  settings leave them out and set `--max-turns` above 1.
 
 ## Failure modes to handle
 - **Session / rate limit**: stderr or JSON contains `"session limit"`, `"rate limit"`, `"hit your limit"`, `"resets 4am"`. Retryable later, not now — surface to the user or fall back to API.

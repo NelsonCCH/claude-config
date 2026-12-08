@@ -26,7 +26,10 @@ The root is the idea; each layer down is more specific; the leaves are functions
 | 5 Plan | Steps, each ending in something Nelson can see or use | `STATUS.md` | The next three steps are clear; later ones are one line each |
 | 6 Build | Code | code and tests; see `coding-discipline` | The spec's examples pass |
 
-Every decision, at any layer, also goes into `DECISIONS.md` in one or two lines with its reason. Research notes,
+Every decision, at any layer, settles where it acts, strongest first: a test, a comment at the spot in the code, an
+always-read file, the spec with its "because"; `DECISIONS.md` holds it only until then, and keeps every rejected
+option forever. Before proposing an approach, check "Rejected" and say so in the proposal (references
+`documents.md` "Decisions"). Research notes,
 prototype reports, reviews and evidence are **records**: they go under `docs/frozen-records-do-not-edit/`, are frozen
 once written, are never read at session start, and are cited from decisions. Templates, size caps and upkeep rules:
 `references/documents.md`.
@@ -43,7 +46,8 @@ Do not plan later versions in detail; they get one line in `STATUS.md` until the
 4. **Bring two or three options practitioners actually use**, plain pros and cons for this project, and a
    recommendation. When Nelson proposes his own way, say whether a standard way exists and how it compares.
 5. **He decides; land it in the same reply,** then say which node comes next and why. Landing means: the decision
-   and its reason in `DECISIONS.md`; the living document it changes (`BRIEF`, `ARCHITECTURE`, `SPEC`) updated, so a
+   and its reason where it acts (`DECISIONS.md` "Current" until it settles, "Rejected" for a refusal); the living
+   document it changes (`BRIEF`, `ARCHITECTURE`, `SPEC`) updated, so a
    direction change reaches every later agent; any work it implies in `STATUS.md` "Next"; and the reply ends with
    `已落地於：<files>`. A conclusion left only in the chat, or only in a record nobody reads at start, is lost; the
    receipt line lets Nelson see at a glance when a landing was skipped.

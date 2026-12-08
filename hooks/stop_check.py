@@ -13,7 +13,7 @@ Checks, in the session's working directory:
 4. New documents (under docs/ or root .md) missing from the AGENTS.md must-read index, in repos with a STATUS.md.
 0. The turn's final reply is mostly English (any folder), unless Nelson asked for English in his last prompt.
 5. Code files in the project edited in this turn with no test, lint or type-check command run after the last edit.
-6. Living documents (AGENTS, BRIEF, ARCHITECTURE, SPEC, DECISIONS, STATUS) over their line cap, if touched this session.
+6. Living documents (AGENTS, BRIEF, ARCHITECTURE, SPEC, DECISIONS, STATUS) over their character cap, if touched this session.
 Off switch: env CLAUDE_STOP_CHECK=0.
 """
 import json
@@ -147,9 +147,10 @@ def unindexed_docs(cwd: Path, since: float) -> list[str]:
     return missing
 
 
-# Living documents and their line caps (project-method references/documents.md). A cap is where to cut or split.
-DOC_CAPS = {"AGENTS.md": 120, "BRIEF.md": 80, "ARCHITECTURE.md": 150, "SPEC.md": 300, "DECISIONS.md": 200,
-            "STATUS.md": 60}
+# Living documents and their character caps (project-method references/documents.md). A cap is where to cut or
+# split. Characters, not lines: a line cap taught agents to squeeze several facts into one very long line.
+DOC_CAPS = {"AGENTS.md": 12_000, "BRIEF.md": 6_000, "ARCHITECTURE.md": 15_000, "SPEC.md": 30_000,
+            "DECISIONS.md": 15_000, "STATUS.md": 6_000}
 
 
 def oversize_docs(cwd: Path, since: float) -> list[str]:
@@ -169,9 +170,9 @@ def oversize_docs(cwd: Path, since: float) -> list[str]:
     for name, cap in DOC_CAPS.items():
         path = root / name
         if name in touched and path.is_file():
-            lines = len(path.read_text(encoding="utf-8", errors="replace").splitlines())
-            if lines > cap:
-                found.append(f"{name}: {lines} lines (cap {cap})")
+            chars = len(path.read_text(encoding="utf-8", errors="replace"))
+            if chars > cap:
+                found.append(f"{name}: {chars:,} characters (cap {cap:,})")
     return found
 
 
@@ -285,8 +286,9 @@ def main() -> None:
                             "or delete the document if nobody needs it):\n" + "\n".join(f"- {d}" for d in docs[:MAX_ITEMS]))
         big = oversize_docs(cwd, start)
         if big:
-            sections.append("Living documents over their size cap (rewrite them shorter: cut what is done, stale or "
-                            "stated elsewhere, move reports to docs/frozen-records-do-not-edit/; see project-method "
+            sections.append("Living documents over their size cap (cut what is done, stale or stated elsewhere; settle "
+                            "DECISIONS \"Current\" into tests, code comments or SPEC; move reports to "
+                            "docs/frozen-records-do-not-edit/; never squeeze lines; see project-method "
                             "references/documents.md \"Consolidation\"):\n" + "\n".join(f"- {b}" for b in big))
         files = new_untracked(cwd, start)
         if files:

@@ -48,8 +48,8 @@ passwords, keys, tokens or private personal data in that repo. Before adding or 
   main line. Track the main question, the fork points and the items touched only briefly. When a branch closes, walk
   him back to the fork where it started: what the main line is, what is still open there, and what to discuss next.
   If a branch runs far from the main line, say so once and let him choose. Do not interrupt every side branch.
-  When he agrees to a conclusion, land it in the same reply where it will act (in a project: `DECISIONS.md`, the
-  living document it changes and `STATUS.md`, per `project-method`; otherwise the skill, `CLAUDE.md` or his vault)
+  When he agrees to a conclusion, land it in the same reply where it will act (in a project: the place it acts and
+  `STATUS.md`, per `project-method` "Decisions"; otherwise the skill, `CLAUDE.md` or his vault)
   and end with `已落地於：<files>`. A conclusion left only in the chat is lost.
 - **Learning mode vs project mode.** When he says he wants to learn or explore an unfamiliar topic, use a Socratic
   deep dive: concrete anchor, first principles, mechanisms, analogies, logical end points, links across fields, and

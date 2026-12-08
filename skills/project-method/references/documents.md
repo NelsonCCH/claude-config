@@ -24,16 +24,18 @@ Every document, either class, starts with one line: purpose, reader, when to rea
 
 ## The set (living)
 
-All at the repo root. Each line's cap is the point to split or cut, not a target.
+All at the repo root. Each cap is the point to split or cut, not a target. Caps count characters, not lines:
+a line cap only taught agents to squeeze several facts into 600-character lines (Bio loc `DECISIONS.md`, 2026-12-07).
+When a file passes its cap, cut or move content; never compress it.
 
 | File | Holds | Rules | Cap |
 |---|---|---|---|
-| `AGENTS.md` | How we work (method, rigour, review), project rules, the must-read index | No status, no changelog. Loaded by the harness every session | ~120 lines |
-| `BRIEF.md` | Problem, user, success, non-goals, constraints, riskiest assumptions | Chinese, full plain sentences with no unexplained terms (Nelson reads it). Marked "direction, not spec" | ~80 lines |
-| `ARCHITECTURE.md` | The system map: the user's main flow step by step, which part serves each step, how parts connect, data, main tools, and why | English. Read by every agent, so each knows how its piece serves the whole. Rewritten when the direction changes | ~150 lines |
-| `SPEC.md` | One line per behaviour the user sees, each with one or two concrete examples and a status (`todo` / `passes`); the not-building list | Chinese (Nelson keeps or drops lines). The examples become end-to-end acceptance tests. Only the current version in detail; split by area past the cap | ~300 lines |
-| `DECISIONS.md` | "Current": date, layer, decision, reason, one or two lines each. "Rejected, do not retry": option, why it failed or was refused | When a decision is replaced, the new one goes in "Current" and the old one leaves it (git keeps it); if the old one teaches what not to retry, it becomes one line under "Rejected" | ~200 lines |
-| `STATUS.md` | Where we are on the tree, next three steps, open questions for Nelson, parked items, risks; later phases one line each | One page. Rewritten, never appended. Injected at every session start and after compaction | ~60 lines |
+| `AGENTS.md` | How we work (method, rigour, review), project rules, the must-read index | No status, no changelog. Loaded by the harness every session. Holds the proposal rule (see "Decisions") | ~12,000 chars |
+| `BRIEF.md` | Problem, user, success, non-goals, constraints, riskiest assumptions | Chinese, full plain sentences with no unexplained terms (Nelson reads it). Marked "direction, not spec" | ~6,000 chars |
+| `ARCHITECTURE.md` | The system map: the user's main flow step by step, which part serves each step, how parts connect, data, main tools, and why | English. Read by every agent, so each knows how its piece serves the whole. Rewritten when the direction changes | ~15,000 chars |
+| `SPEC.md` | One line per behaviour the user sees, each with one or two concrete examples, a status (`todo` / `passes`) and a short "because" when the reason is not obvious; the not-building list | Chinese (Nelson keeps or drops lines). The examples become end-to-end acceptance tests. Only the current version in detail; split by area past the cap | ~30,000 chars |
+| `DECISIONS.md` | "Current": decisions not yet settled where they act (see "Decisions"). "Rejected, do not retry": option, why it failed or was refused, one line each | "Current" shrinks as decisions settle; "Rejected" is never pruned | ~15,000 chars |
+| `STATUS.md` | Where we are on the tree, next steps (the work list), open questions for Nelson, parked items, risks; later phases one line each | One page. Rewritten, never appended. Injected at every session start and after compaction | ~6,000 chars |
 
 **No other document types.** Something to track goes into one of these or into a record. Roadmaps go to `STATUS.md`
 (later phases one line each); open items and to-dos to `STATUS.md` "Next" and "Parked" (or GitHub Issues if they
@@ -65,9 +67,33 @@ root `.md` is not mentioned in `AGENTS.md`).
 
 ## Landing an agreed point
 
-When Nelson agrees to a conclusion, the same reply lands it: `DECISIONS.md`, the living document it changes, work
-it implies in `STATUS.md` "Next", and a final line `已落地於：<files>`. A direction that can only live as text still
+When Nelson agrees to a conclusion, the same reply lands it: in the place it acts (see "Decisions"; `DECISIONS.md`
+"Current" only until it settles there, "Rejected" for a refusal), work it implies in `STATUS.md` "Next", and a final
+line `已落地於：<files>`. A direction that can only live as text still
 lands, in `BRIEF.md` or `ARCHITECTURE.md`, which every agent reads; text in a record or the chat does not act.
+
+## Decisions: where they live so nobody has to remember them
+
+A decision only works if it is met at the moment it matters. Text that someone must choose to open is forgotten by
+Nelson and by agents alike, so a decision log that only grows protects nothing. Each decision settles in the
+strongest place that fits, in this order:
+1. **A test or automated check** that fails when someone breaks it: agreed behaviour (SPEC examples become tests)
+   and anything ruled out that a machine can detect (the not-building list where checkable). Practitioners call
+   this a fitness function.
+2. **A comment at the spot in the code** where someone would undo it ("no keyword matching here: the prototype
+   missed most paraphrased answers"), for rejected technical approaches.
+3. **An always-read file** (`AGENTS.md`, `ARCHITECTURE.md`) for the few directions that shape everything.
+4. **`SPEC.md` with its "because"**, for behaviour and scope.
+A decision in "Current" leaves `DECISIONS.md` once it has settled in one of these places with its reason (git keeps
+the history); the consolidation pass does this. "Rejected, do not retry" stays forever, one line each, because a
+rejection has no other place to act.
+
+**The proposal rule** (in every project's `AGENTS.md`): before proposing a new approach, option or scope change to
+Nelson, search "Rejected" and `SPEC.md` for it, and say in the proposal "checked Rejected: nothing related" or quote
+the related line. The line is visible to Nelson, so a skipped check shows.
+
+Agreed work that is not yet done does not live here: it lands in the work list (below) and, for behaviour, as a
+`todo` line in `SPEC.md` that the gate checks.
 
 ## The work list
 
@@ -93,7 +119,9 @@ passes its cap (the Stop hook names it):
 5. **Digest before deleting** elicitation material (interviews, white papers, direction papers): every non-goal,
    every rejected option with its reason, and every "why" behind a requirement must be in `BRIEF.md` or
    `DECISIONS.md` first; add what is missing, then delete.
-6. Check the index lines still point at real files.
+6. Settle `DECISIONS.md` "Current": move each decision to its strongest place (see "Decisions") with its reason,
+   then delete it from "Current". Never prune "Rejected".
+7. Check the index lines still point at real files.
 
 Keep only what someone will read at a named moment. "Might be useful one day" is what git history is for.
 

@@ -18,6 +18,12 @@ fills from top to bottom; no word on what a background job was doing. Root cause
 **The standard to hold:** a reasonable person playing the user, step by step, knows what each screen needs. Derive it;
 do not wait for Nelson to say it. He judges taste and product ideas, not missing basics.
 
+**Priority (Nelson, 2026-12-11): how it works first, how it looks second.** For an app people work in, the visual bar
+is only "clean, calm, pleasant": the kit's own theme, one accent colour, consistent spacing. No style-picking rounds,
+striking visuals or novel layouts unless he asks (those are `design-language`, for apps where he wants a style). A
+layout fault that gets in the way of use is a UX fault, not a looks fault, and is fixed first: a pop-up or text box
+that covers the work, a column that cuts off words, a control off screen, sizes that jump between screens.
+
 ## The loop (runs from the end of scope until the main flows feel right)
 
 1. **Cast and jobs.** Name the user(s). List their jobs by frequency (daily, weekly, once a term, once ever). Write

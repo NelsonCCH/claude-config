@@ -89,6 +89,7 @@ before building or changing one; do not ask which project to copy from and do no
 | What he likes, his apps and their surfaces, house conventions (colour schemes, single file, offline) | `references/nelson-taste.md` |
 | Before a big change: the mistakes that already cost time | `references/mistakes.md` |
 | What a screen must let the user do, flows, navigation, missing functions, playtests before Nelson | the `app-ux` skill |
+| An app people work in (tool, editor, admin, question bank) where he has not asked for a style | no gallery round: the UI kit's clean theme and one accent (`app-ux` "Priority") |
 
 ## Floors (never negotiable)
 

@@ -1,6 +1,7 @@
 # Walkthrough: checking a flow before Nelson does
 
-Two checks, both before any screen reaches Nelson: an agent plays the user, and a script checks the layout.
+Three checks, all before any screen reaches Nelson: an agent plays the user, a heuristic pass, and a script checks
+the layout.
 
 ## 1. The persona walk (a fresh subagent)
 
@@ -28,7 +29,16 @@ Run a second walk with ChatGPT on spare quota when the flow is new (`ask-chatgpt
 
 Treat the report as input: fix generic misses at once, put product ideas on Nelson's keep-or-drop list.
 
-## 2. Automated layout checks (a Playwright script, every screen, both data scales)
+## 2. Heuristic evaluation (Nielsen's 10), one pass per screen
+
+After the persona walk, a reviewer (the same fresh agent or another) goes screen by screen and notes each breach of
+Nielsen's ten usability heuristics, with a severity (0 none to 4 blocks the job): visibility of system status; match
+between system and the real world; user control and freedom; consistency and standards; error prevention;
+recognition rather than recall; flexibility and efficiency of use; aesthetic and minimalist design; help users
+recognise, diagnose and recover from errors; help and documentation. Fix severity 3-4 at once; list 1-2 for Nelson.
+The walk finds what breaks a job; this pass finds what breaks a principle on screens the walk crossed quickly.
+
+## 3. Automated layout checks (a Playwright script, every screen, both data scales)
 
 Run on each screen at the target window sizes, with the first-day data and the after-a-year data. Fail on:
 - **Clipped text:** an element whose `scrollWidth > clientWidth` or `scrollHeight > clientHeight` while overflow is

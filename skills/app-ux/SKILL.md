@@ -51,6 +51,32 @@ that covers the work, a column that cuts off words, a control off screen, sizes 
 The backend is built against the flows the prototype settled. After that, every screen change repeats step 5 for the
 jobs it touches, on real data, before Nelson sees it.
 
+## Named methods: use them by name
+
+These are standard HCI and product-design methods; each name stands for a procedure you already know. Apply the
+procedure, and name it in your notes so the next agent knows what was done. A name with no procedure behind it
+("product sense", "user empathy") is an outcome, not an instruction: reach it through the methods below.
+
+| Method | Where it acts in the loop |
+|---|---|
+| Jobs to Be Done (JTBD), task analysis | Step 1: the jobs and their steps, from the user's goal, not from features |
+| User journey map, scenario-based design | Step 1: each job as a story across screens; the scenarios in `references/walkthrough.md` |
+| Implicit requirements, latent user needs | Step 2: actions nobody asked for but every user of such an app expects, or will need after months of use |
+| Interaction design patterns | Step 2-3: use the pattern users know from common apps (bin and undo, playlist-style lists, filter chips) |
+| User mental model | Step 3: screens and words follow how the user thinks of the work, not how the data is stored |
+| Information architecture, information hierarchy | Step 3: what lives where, what is seen first; findability of any object in two moves |
+| Progressive disclosure | Step 3: the common choices shown, the rare ones behind "more"; detail on hover or expand |
+| Affordance, discoverability | Step 3: anything clickable looks clickable; every function can be found without being told |
+| Cognitive walkthrough | Step 5: the fresh persona walk, step by step through each job |
+| Heuristic evaluation (Nielsen's 10 heuristics) | Step 5: a second pass over every screen, procedure in `references/walkthrough.md` |
+| Error prevention and recovery | Baseline: bin, undo, unsaved-changes warning, confirm only what cannot be undone |
+| Feedback, visibility of system status | Baseline: every action answers; every job says what it is doing |
+| Context preservation | Baseline: filters, scroll and selection survive leaving and coming back |
+| Cognitive load, friction | Step 5: count clicks, waits and things the user must remember for the daily job; cut them |
+
+Models cannot reliably judge layout from a screenshot (spatial reasoning, visual grounding): use the automated
+layout checks for what is measurable, and Nelson's eye for the rest.
+
 ## Stack: decide the component kit at the Shape layer
 
 Never hand-write tables, dialogs, menus, tabs, date pickers or toasts. Pick a mature kit when the platform is chosen

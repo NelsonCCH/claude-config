@@ -21,7 +21,7 @@ The root is the idea; each layer down is more specific; the leaves are functions
 | 0 Idea | Worth exploring? | nothing yet | Nelson can say who would use it and why |
 | 1 Intent | User, problem, what success looks like, non-goals, budget, life span, cost of being wrong, riskiest assumptions | `BRIEF.md` (Chinese, short, full plain sentences) | Every line is answered or marked as an assumption |
 | 2 Approach | How we work: the method mix, what to prove first, how Nelson reviews, rigour per part | `AGENTS.md` "How we work" (about 30 lines) | The riskiest assumptions each have a plan: a prototype or "accept and move on" |
-| 3 Scope | First version a real user can try; not-building list | `SPEC.md` | Each line is one behaviour in plain words with one or two concrete examples; Nelson kept or dropped every line |
+| 3 Scope | First version a real user can try; not-building list | `SPEC.md` | Each line is one behaviour in plain words with one or two concrete examples; Nelson kept or dropped every line; for an app people operate, a clickable prototype of the main jobs was walked by an agent and by Nelson (`app-ux` loop), and what that found is in the spec |
 | 4 Shape | Platform, data, structure, main tools; the system map: the user's main flow, which part serves which step, how parts connect | `ARCHITECTURE.md` (1-2 pages, read by every agent) | The first version can be built without a new big choice, and every planned part has a place on the main flow |
 | 5 Plan | Steps, each ending in something Nelson can see or use | `STATUS.md` | The next three steps are clear; later ones are one line each |
 | 6 Build | Code | code and tests; see `coding-discipline` | The spec's examples pass |
@@ -90,6 +90,10 @@ Do not plan later versions in detail; they get one line in `STATUS.md` until the
   and built parts nobody wired in. Keep the closed set, the size caps and the consolidation step in
   `references/documents.md`. Agents rewrite, move and delete documents without asking (git keeps every version);
   Nelson approves decisions, not tidying.
+- **Design screens from the user's jobs, prototype them before the backend.** Bio loc's backend was sound but its
+  screens, built from rule clauses and tests in hand-written React, needed over a hundred playtest points, two thirds
+  of them generic (no sort, internal names on screen, clipped columns). For any app a person operates, run the
+  `app-ux` loop from layer 3 and pick a UI component kit at layer 4.
 - **A part is done when the main flow uses it.** Done means wired into the running product and covered by an
   end-to-end test of the user's flow, not "built and unit-tested".
 - **Elicitation documents are scaffolding.** Requirement interviews, white papers and early direction papers are

@@ -88,6 +88,7 @@ before building or changing one; do not ask which project to copy from and do no
 | Screenshots, compare sheets, blind tests, the last-mile checklist | `references/verification.md` |
 | What he likes, his apps and their surfaces, house conventions (colour schemes, single file, offline) | `references/nelson-taste.md` |
 | Before a big change: the mistakes that already cost time | `references/mistakes.md` |
+| What a screen must let the user do, flows, navigation, missing functions, playtests before Nelson | the `app-ux` skill |
 
 ## Floors (never negotiable)
 

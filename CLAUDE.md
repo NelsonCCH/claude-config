@@ -84,7 +84,9 @@ passwords, keys, tokens or private personal data in that repo. Before adding or 
 The repeated failure in his projects is over-engineering: controls nobody needed, every review finding absorbed, tests
 that only grow. So:
 - Before building anything, including items in an approved plan, ask whether it should exist at all. Every addition
-  costs Nelson's understanding, the next agent's context and run time, even when it is cheap to build.
+  costs Nelson's understanding, the next agent's context and run time, even when it is cheap to build. The actions a
+  user expects on any screen (edit, delete, sort, favourite...) do exist: they are convention, not over-building
+  (`app-ux`).
 - Every control, check or test names the concrete harm it prevents. Guard only against harm that cannot be repaired
   later; "safer" or "more complete" is not a reason.
 - Before any work with no natural end (optimisation, review loop, polish, hardening), state the ideal, the acceptable

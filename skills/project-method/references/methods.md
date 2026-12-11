@@ -22,6 +22,7 @@ Nelson does not know these exist; raise the ones that apply, skip the rest out l
 - How Nelson reviews each step (demo, sample, screenshot, short decision list in plain sentences).
 - Where harm is real (data loss, wrong content to people, money, privacy) and the rigour for those parts only.
 - Platform and hosting, and whether something he already built can be reused (his projects index).
+- For an app people operate: the UI component kit, and the clickable-prototype loop before the backend (`app-ux`).
 - Data: where it lives, what must never be lost, backups.
 - Cost: paid APIs, subscriptions, his usage limits.
 - How the project is tested and what "done" means for a step.

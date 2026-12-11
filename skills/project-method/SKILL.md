@@ -68,7 +68,7 @@ Do not plan later versions in detail; they get one line in `STATUS.md` until the
 ## Rules from past projects
 
 - **Approve decisions, never documents.** Nelson cannot review long technical documents; whole-document approval let a
-  version switch nobody wanted get built and deleted in Bio loc. Everything a user will see is a line in `SPEC.md` he
+  version switch nobody wanted get built and deleted in a past project. Everything a user will see is a line in `SPEC.md` he
   keeps or drops.
 - **Touch reality early.** Real output, real samples and an end-user demo taught more than any document. The end user
   sees something before the first build phase ends.
@@ -83,16 +83,16 @@ Do not plan later versions in detail; they get one line in `STATUS.md` until the
 - **A passing suggestion is not a requirement.** When a remark from Nelson, a reviewer or a document enters a spec,
   write its scope with it (optional, reference only, applies to what).
 - **A reviewer's new feature is a scope change:** it goes through `SPEC.md` keep-or-drop like any other.
-- **Each fact lives in one file.** No duplicates, translated twins or generated ledgers. Bio loc had three copies of
+- **Each fact lives in one file.** No duplicates, translated twins or generated ledgers. One past project had three copies of
   its user stories (about 100 KB each) that drifted apart; agents followed whichever copy they opened.
-- **Documents must shrink as well as grow.** Bio loc reached about 400 markdown files (4.7 MB, five times what an
+- **Documents must shrink as well as grow.** One past project reached about 400 markdown files (4.7 MB, five times what an
   agent can hold) in two weeks because nothing was ever deleted; agents then lost the main thread, forgot decisions
   and built parts nobody wired in. Keep the closed set, the size caps and the consolidation step in
   `references/documents.md`. Agents rewrite, move and delete documents without asking (git keeps every version);
   Nelson approves decisions, not tidying.
-- **Design screens from the user's jobs, prototype them before the backend.** Bio loc's backend was sound but its
-  screens, built from rule clauses and tests in hand-written React, needed over a hundred playtest points, two thirds
-  of them generic (no sort, internal names on screen, clipped columns). For any app a person operates, run the
+- **Design screens from the user's jobs, prototype them before the backend.** In a past project the backend was sound
+  but the screens, built from rule clauses and tests with hand-written widgets, needed over a hundred playtest points,
+  two thirds of them generic (no sort, internal names on screen, clipped columns). For any app a person operates, run the
   `app-ux` loop from layer 3 and pick a UI component kit at layer 4.
 - **A part is done when the main flow uses it.** Done means wired into the running product and covered by an
   end-to-end test of the user's flow, not "built and unit-tested".

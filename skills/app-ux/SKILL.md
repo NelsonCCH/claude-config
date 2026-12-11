@@ -5,10 +5,10 @@ description: How to make an app's screens work the way its user works, without N
 
 # App UX: design from the user's work, not from the spec
 
-**The lesson (Bio loc, 2026-12).** The backend was good; the screens were not. Nelson's playtests found well over a
-hundred UI points, and about two thirds were generic, not domain-specific: lists with no sort, filter or collapse;
-internal names (snake_case, check ids) on screen; cramped or clipped columns; buttons at the top of a form the user
-fills from top to bottom; no word on what a background job was doing. Root causes, all on our side:
+**Why this exists.** In a past project the backend was good and the screens were not: Nelson's playtests found well
+over a hundred UI points, and about two thirds were generic, not specific to the domain: lists with no sort, filter
+or collapse; internal names (snake_case, ids) on screen; cramped or clipped columns; buttons at the top of a form the
+user fills from top to bottom; no word on what a background job was doing. Root causes, all on the agents' side:
 - The unit of design and of checking was a rule clause, a screen or a test, never "the user finishes a job". Nobody
   cooked a dish in the kitchen before Nelson did.
 - No step asked anyone to list the actions a user would expect, so "should this exist?" was never asked of them.
@@ -26,11 +26,11 @@ that covers the work, a column that cuts off words, a control off screen, sizes 
 
 ## The loop (runs from the end of scope until the main flows feel right)
 
-1. **Cast and jobs.** Name the user(s). List their jobs by frequency (daily, weekly, once a term, once ever). Write
+1. **Cast and jobs.** Name the user(s). List their jobs by frequency (daily, weekly, monthly, once ever). Write
    each main job as a short story: what starts it, each step, what they look at, what they decide, how they know it
    is done, what they do next. Write it from the user's day, not from the features.
-2. **Objects and their actions.** List every thing the user owns or handles (a paper, a question, a list, a class, a
-   job). Give each the baseline actions in `references/baseline.md`. Baseline actions are built by default without
+2. **Objects and their actions.** List every thing the user owns or handles (a document, a record, a list, a
+   project, a job). Give each the baseline actions in `references/baseline.md`. Baseline actions are built by default without
    asking: they are convention, not over-building. Anything beyond them goes to Nelson as a keep-or-drop list in
    plain sentences, never silently built and never silently dropped.
 3. **Screens and navigation from the jobs.** Frequent jobs are one or two clicks from home; each screen has one job

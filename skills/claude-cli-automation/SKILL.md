@@ -96,7 +96,7 @@ items) go to the API on that credit; this also spares the Max weekly limit he ne
 ## Repeated subagent work inside a session
 The same cost discipline applies when a session fans out many subagents (one per drawing, chapter or file). A
 general-purpose subagent starts with every tool schema loaded (about 54k tokens); the global `files-worker` agent
-(Read, Write, Edit, Bash, Grep, Glob) starts at about 15k. Bio loc, 2026-12: 22 drawings cost about 460M cache-read
+(Read, Write, Edit, Bash, Grep, Glob) starts at about 15k. In a past project (2026-12), 22 drawings cost about 460M cache-read
 tokens (subagents plus a main thread that grew to 790k context) before this was measured, and Nelson caught it before the agent did.
 - Use `files-worker` (or a project's own narrow agent) for any job that needs only files and the shell.
 - **Before scaling to more than about ten items, run two or three and measure** their token use (the task result
@@ -107,7 +107,7 @@ tokens (subagents plus a main thread that grew to 790k context) before this was 
   save quota. When weekly usage is high, offload to his ChatGPT subscription (`ask-chatgpt`) or the API credit.
 - When he opens a big budget window, run independent workstreams in parallel, still pilot before scaling, give every
   iterating workstream a stop rule, and give each new job of more than a few rounds to a fresh session or subagent: a
-  reused long session re-reads its huge context every turn and costs several times more (Bio loc, 2026-12-05).
+  reused long session re-reads its huge context every turn and costs several times more (a past project, 2026-12-05).
 
 ## Reference implementation
 The Agentic Research Firm project at `~/Documents/GitHub/Agentic-Research-Firm/scripts/execution_backend.py` has a battle-tested implementation of this pattern (`CLIBackend`, `APIBackend`, `FallbackBackend`) with heartbeats, session-reset-time parsing, partial-cost recovery on mid-run failure, and token-count reverse-estimation for agentic sessions. Copy that file when starting a new project that needs robust Claude automation; don't re-derive it from scratch.

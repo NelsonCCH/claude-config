@@ -17,6 +17,10 @@
       "hooks": [{"type": "command", "command": "PYTHON \"$HOME/.claude/hooks/edit_check.py\"", "shell": "bash", "timeout": 120}]
     },
     {
+      "matcher": "Edit|Write|MultiEdit",
+      "hooks": [{"type": "command", "command": "PYTHON \"$HOME/.claude/hooks/ui_skill_check.py\"", "shell": "bash", "timeout": 10}]
+    },
+    {
       "matcher": "Bash|PowerShell",
       "hooks": [{"type": "command", "command": "PYTHON \"$HOME/.claude/hooks/commit_check.py\"", "shell": "bash", "timeout": 30}]
     }

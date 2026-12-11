@@ -4,7 +4,7 @@ Projects run for weeks across many sessions and compactions, and every session s
 converge on the same few kinds of document (Anthropic's long-running agent harness: progress file, feature list with
 pass status, git as history; Cline's Memory Bank; Kiro's steering files; ADRs for decisions). Our set is that common
 core. It fails in two ways if left alone: new document types get invented, and nothing is ever deleted, until the
-documents outgrow what an agent can hold (Bio loc: about 400 files, 4.7 MB, in two weeks). Long context windows do
+documents outgrow what an agent can hold (one past project: about 400 files, 4.7 MB, in two weeks). Long context windows do
 not fix this: agents degrade well before the window is full ("context rot"). So the set is closed, documents have
 size caps, and deletion is part of the work.
 
@@ -25,7 +25,7 @@ Every document, either class, starts with one line: purpose, reader, when to rea
 ## The set (living)
 
 All at the repo root. Each cap is the point to split or cut, not a target. Caps count characters, not lines:
-a line cap only taught agents to squeeze several facts into 600-character lines (Bio loc `DECISIONS.md`, 2026-12-07).
+a line cap only taught agents to squeeze several facts into 600-character lines (a past project's `DECISIONS.md`, 2026-12-07).
 When a file passes its cap, cut or move content; never compress it.
 
 | File | Holds | Rules | Cap |
@@ -49,7 +49,7 @@ Agent-facing files are English; files Nelson reads are Chinese; never both.
 
 - `prototype-reports/`, `research-notes/`, `review-reports/`, `gate-evidence/`: written once at the end of the work
   they report; cited from `DECISIONS.md`.
-- `lessons-log-for-end-of-project-review.md`: Nelson's choice (Bio loc, 2026-12-01). Agents append process mistakes
+- `lessons-log-for-end-of-project-review.md`: Nelson's choice (2026-12-01). Agents append process mistakes
   (what happened, cost, evidence); nobody acts on entries during the project. At the end Nelson and Claude review it
   and move what holds beyond the project into his global `CLAUDE.md`, skills or hooks. Optional per project.
 - Requirement-interview transcripts and early direction papers, only until digested (see "Consolidation").
@@ -135,7 +135,7 @@ When Nelson asks to adopt this set in a running project:
 3. Build `ARCHITECTURE.md` (system map) and `STATUS.md` from the current truth (code, tests, latest decisions), not
    from old plans.
 4. Migrate, update every link and the `AGENTS.md` index in the same commit, then run the project's tests.
-   **Never add a copy.** Much is usually already written down somewhere (Bio loc app: every requirement in
+   **Never add a copy.** Much is usually already written down somewhere (in one past project, every requirement was in
    `RULES.md`, a routing page in `docs/MAP.md`). Prefer reshaping or renaming an existing document into a set file
    over writing a new one. A new living file is created only in the same commit that deletes or freezes every
    document it replaces. Digesting means comparing an old document with the living files and adding only the missing

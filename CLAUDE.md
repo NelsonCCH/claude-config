@@ -116,7 +116,8 @@ that only grow. So:
   takes only checked results through its proper write path. Afterwards keep the conclusion and numbers (failed runs
   too, so nobody pays to retry) and delete the bulk output and the copies.
 - Code that will be kept (project and app code, reusable scripts, scripts he asks for): load the `coding-discipline`
-  skill first. One-off helper scripts you write for your own task are exempt.
+  skill first. One-off helper scripts you write for your own task are exempt. Planning, building or changing
+  anything a person operates (screens, forms, lists, menus, flows): load `app-ux` first, unasked.
 - Scripts go to a file, never through a heredoc (a hook enforces it).
 - While background agents run, start every piece of work that does not depend on them; serialise only sessions that
   edit the same files. Never sit waiting.

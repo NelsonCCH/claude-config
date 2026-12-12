@@ -20,7 +20,7 @@ The root is the idea; each layer down is more specific; the leaves are functions
 |---|---|---|---|
 | 0 Idea | Worth exploring? | nothing yet | Nelson can say who would use it and why |
 | 1 Intent | User, problem, what success looks like, non-goals, budget, life span, cost of being wrong, riskiest assumptions | `BRIEF.md` (Chinese, short, full plain sentences) | Every line is answered or marked as an assumption |
-| 2 Approach | How we work: the method mix, what to prove first, how Nelson reviews, rigour per part | `AGENTS.md` "How we work" (about 30 lines) | The riskiest assumptions each have a plan: a prototype or "accept and move on" |
+| 2 Approach | How we work: the method mix, what to prove first, how Nelson reviews, rigour per part (one-way or two-way door) | `AGENTS.md` "How we work" (about 30 lines) | The riskiest assumptions each have a plan: a prototype or "accept and move on" |
 | 3 Scope | First version a real user can try; not-building list | `SPEC.md` | Each line is one behaviour in plain words with one or two concrete examples; Nelson kept or dropped every line; for an app people operate, a clickable prototype of the main jobs was walked by an agent and by Nelson (`app-ux` loop), and what that found is in the spec |
 | 4 Shape | Platform, data, structure, main tools; the system map: the user's main flow, which part serves which step, how parts connect | `ARCHITECTURE.md` (1-2 pages, read by every agent) | The first version can be built without a new big choice, and every planned part has a place on the main flow |
 | 5 Plan | Steps, each ending in something Nelson can see or use | `STATUS.md` | The next three steps are clear; later ones are one line each |
@@ -90,6 +90,14 @@ Do not plan later versions in detail; they get one line in `STATUS.md` until the
   and built parts nobody wired in. Keep the closed set, the size caps and the consolidation step in
   `references/documents.md`. Agents rewrite, move and delete documents without asking (git keeps every version);
   Nelson approves decisions, not tidying.
+- **Rigour by door type** (one-way and two-way door decisions, Nelson 2026-12-12). At layer 2, sort the parts. A
+  one-way door is a part where a mistake cannot be taken back once it happens: lost or corrupted data, wrong content
+  reaching people, money, privacy, anything shipped that cannot be recalled. Judge by the consequence, not the code: a
+  bug fixed in one commit is still one-way if the wrong page was already printed. One-way parts get the full process
+  (spec first, tests and code by separate sessions, red team, gate). Everything else is a two-way door: one session
+  writes spec, tests and code, the agent tries it end to end, done. Most of a project is two-way; treating two-way
+  doors as one-way is the more common failure and the slower one: one past project ran the full process on every
+  step, two weeks, about 1,500 commits, 4,000 tests and a 550-line rules file for an app with one user.
 - **Design screens from the user's jobs, prototype them before the backend.** In a past project the backend was sound
   but the screens, built from rule clauses and tests with hand-written widgets, needed over a hundred playtest points,
   two thirds of them generic (no sort, internal names on screen, clipped columns). For any app a person operates, run the

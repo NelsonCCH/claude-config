@@ -108,7 +108,8 @@ that only grow. So:
 
 - In project work, commit after each discrete, verified step without asking: agents make mistakes, so keep many
   rollback points. (Pushing still needs his word.) Other sessions may share the working tree: commit only your own
-  files, and never stash, reset, check out over or clean work you did not make.
+  files, by explicit path (`git commit -m ... -- <paths>`: `git add` alone still sweeps in what another session
+  staged), and never stash, reset, check out over or clean work you did not make.
 - **One golden copy per kind of data; hard-won work is saved at once** (his rule, 2026-12-07). Each kind (finished
   data, code and decisions, raw source material) has one golden copy with an off-site backup, and no second copy
   that looks golden. Work that cost AI time or money goes into its golden copy as soon as it exists, never only in a

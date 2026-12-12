@@ -101,6 +101,18 @@ tokens (subagents plus a main thread that grew to 790k context) before this was 
 - Use `files-worker` (or a project's own narrow agent) for any job that needs only files and the shell.
 - **Before scaling to more than about ten items, run two or three and measure** their token use (the task result
   reports it); project the total and cut tool count, reading and round trips before going on.
+- Give each subagent its own scratch folder; scripts the work relies on live in the repo under unique names. A shared
+  scratch folder once let one subagent's `fix.py` overwrite another's working file.
+- A long background run gets a watch that reports progress every few minutes and flags no progress; a completion
+  notice alone once left a stalled run unnoticed for five hours.
+
+## AI as judge or reviewer at scale
+- Each rule in a judge's or reviewer's brief says the harm it prevents. Without the reason, a cheaper model released
+  factually wrong content to users as "loose wording".
+- Before trusting a pass rule, read the exact scale the judge was given and compute what a constant or random judge
+  would score; a rule the trivial baseline nearly passes measures nothing.
+- Tools that feed an agent evidence (search, lookup, extract) return whole records; cut only for display, and say so.
+  Tools written for display and then used as evidence silently showed agents part of the source.
 
 ## Usage limits and heavy windows
 - Fable usage counts toward the overall Claude weekly limit (its separate bar notwithstanding): never suggest Fable to

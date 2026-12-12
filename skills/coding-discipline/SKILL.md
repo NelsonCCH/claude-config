@@ -73,6 +73,8 @@ prevents in business terms ("stops a mark being counted twice").
   in the existing test for that rule as a new case where one exists; a new test is the last option.
 - **Changed behaviour: change the tests that describe it first.** Order of preference: update the relevant existing
   test, add a case to an existing test, then add a new test. Behaviour that is removed takes its tests with it.
+  Search the whole suite for assertions on the old behaviour, not only the tests of the new feature, and update them
+  in the same change; otherwise they fail later and look like a new bug.
 - **Changing a test changes the spec, so it is allowed but never silent.** Commit it separately from the code change,
   with a `Test-change:` line in the message saying what the test guaranteed and why that is no longer right (the
   requirement changed, or the test was wrong). Never loosen, skip or delete a test just to make the code pass. Tests
@@ -114,7 +116,11 @@ prevents in business terms ("stops a mark being counted twice").
 
 ## Before saying it is done
 
-- Show the command you ran and its summary line, from this turn.
+- Show the command you ran and its summary line, from this turn. Read the whole verdict (every step's line and the
+  total), not one tool's line: a run once looked green on pytest's line while another step had failed.
+- Before quoting a count, print the population it was taken from (how many rows of which kind, from which file).
+- Name a cause only after reading the data the failing step actually saw; until then write "suspected". A cause
+  written from what the code meant to do, or from another agent's sentence, has been wrong more than once.
 - Anything a person will see or use (a screen, report, export, CLI output): run it and look at the result (screenshot,
   output file). Passing tests do not show that a screen renders correctly.
 - Stop every process you started unless Nelson asked to keep it running (then say how to stop it); put scratch files

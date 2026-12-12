@@ -82,9 +82,26 @@ prevents in business terms ("stops a mark being counted twice").
 - **Checks retire too.** A lint rule or test whose behaviour is gone, or which another check fully covers, is deleted
   (with a `Test-change:` line). When a lesson becomes a lint rule or test, delete its entry from any lessons or
   anti-pattern list: the machine now remembers it.
-- **Run what the change touches.** While working, run the related tests (Vitest `--changed`, Jest `--findRelatedTests`,
-  `pytest-testmon`, or the project's own tiers or markers); run the module's tests before each commit and the full
-  suite before a push or a handover.
+- **Feedback speed is project speed** (Nelson, 2026-12-11). The wall-clock time an agent waits on checks is the main
+  cost: a 10-minute check allows 6 tries an hour, a 2-minute one 30. Keep the quality, cut the waiting. In a past
+  project the commit gate ran the whole suite, about 11 minutes, and 85% of that was tests that each started a
+  process; the suite already had change-based selection, but the gate ignored it.
+  - *While working:* only what the change reaches (test impact analysis: `pytest-testmon`, Vitest `--changed`, Jest
+    `--findRelatedTests`, the build tool's affected command). Aim: under a minute.
+  - *Each commit:* those tests plus a small fast set covering the main flow and any harm that cannot be repaired
+    (lost data, wrong content reaching people). Aim: 2-3 minutes. A project's own rules must not raise this to the
+    whole suite.
+  - *The whole suite at milestones, chosen by risk, not by commit count:* a feature or plan step finished, before
+    telling Nelson something is done, before a push, merge or handover, and after any change to shared foundations
+    (data schema, configuration, shared fixtures, a module most code depends on). Run it in the background and keep
+    working; a failure found there is traced back through the small commits and fixed.
+  - *Budgets are soft.* Going over is allowed when a test truly needs the time, never silent: when a run is over its
+    aim, list its slowest tests and for each either make it cheaper (share expensive setup, test the logic without
+    starting processes, fold examples into one property test, delete what another test already covers) or keep it
+    with a one-line reason. Never weaken what a test checks to make it faster.
+- **Write each test in the cheapest form that still catches the harm:** a case in an existing test before a new
+  test, a unit test before one that starts processes, one property or table test before many hand-written examples.
+  Tests are not free; a suite that only grows is the over-building the global rules warn about.
 - **Output people read** (reports, exports, rendered pages): keep one output Nelson approved and diff each new run
   against it (golden or approval test); only he approves a change to it. The evidence is the final output compared
   with its source, not an intermediate form: a check must be able to see the defect it is trusted to catch.

@@ -40,7 +40,7 @@ in a cloud session, say the records are not reachable from here instead of guess
 5. **Run the check:** `python _system/tools/lint.py` from the vault root; fix what it reports. The session-end hook
    commits the vault; commit yourself if you made several steps' worth of change.
 
-Write service account numbers (utilities, telecom, strata, rates) into notes; never write passwords, PINs, or identity and money numbers (SIN, passport, ID card, bank account, card), which stay in the source documents and Nelson's password manager; record what the document
+Write service account numbers (utilities, telecom, strata, rates) into notes; never write passwords, PINs, or identity and money numbers (SIN, passport, ID card, bank account, card), which stay in the source documents and Nelson's private accounts sheet (path in the vault router); record what the document
 is, its dates and where it is filed.
 
 ## The monthly check

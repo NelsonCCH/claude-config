@@ -136,11 +136,11 @@ choosing the method per project. It also covers keeping status and decisions cur
 
 ## Personal knowledge vault — consult it, and keep it current
 
-Nelson maintains a lifelong **personal knowledge vault** — an Obsidian folder that is his unstructured, text-only, agent-native knowledge base. It holds both **who Nelson is** (`Self/` — background, finances, career, health, plans, preferences, how he wants AI to behave) and **what he knows** (`Knowledge/` — evergreen ideas distilled from books and thinking), plus nested vaults for poker and long-form research.
+Nelson maintains a lifelong **personal knowledge vault** — a folder of markdown notes that is his text-only, agent-native knowledge base. It holds **who Nelson is** (`Self/` — background, career, health, plans, preferences, how he wants AI to behave), **the family's records** (`Household/` — home, insurance, job papers, immigration, medical, car, bills, deadlines, for him, his wife and his mother; reached through the `family-facts` skill, which has the lookup and filing procedure), and **what he knows** (`Knowledge/` — evergreen ideas distilled from books and thinking).
 
-**Location:** `C:\Users\Nelson\iCloudDrive\iCloud~md~obsidian`
+**Location:** `C:\Users\Nelson\Documents\GitHub\Vault` (local git, no remote, nightly backup to Google Drive; moved out of iCloud 2026-12-14). Raw documents: `C:\Users\Nelson\My Drive\Family Docs\`.
 
-**When to consult it (from any project, any session):** whenever a task touches Nelson personally — a financial or career decision, his health, his plans, his preferences, how he wants you to communicate — or any topic he has studied. His background usually changes the right answer; a generic answer that ignores it is worse.
+**When to consult it (from any project, any session):** whenever a task touches Nelson personally — a financial or career decision, his health, his plans, his preferences, how he wants you to communicate — whenever a question or decision depends on the family's own papers or facts (load `family-facts`), or any topic he has studied. His background usually changes the right answer; a generic answer that ignores it is worse.
 
 **How to use it:**
 1. Read `_system/AGENTS.md` (how the vault works) and `_system/index.md` (the map). For anything personal, read `Self/Nelson — Profile.md` + the relevant facet.

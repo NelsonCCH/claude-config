@@ -27,7 +27,7 @@ in a cloud session, say the records are not reachable from here instead of guess
 
 ## Filing a new document (ingest): done means all five steps
 
-1. **File the raw file** in `Family Docs\<domain>\<person or asset>\<YYYY-MM-DD> <short name>.<ext>`, the date being
+1. **File the raw file** in `Family Docs\<domain>\<person or asset>\<date> <what> (<who>).<ext>` (rule in the vault's `_system/schema.md`: the name alone must say what the file is; no ID numbers), the date being
    the document's own date. Domains match the router (Home, Employment, Immigration, Medical, Vehicles, Bills,
    Travel, ...). Never put the raw file in the vault. Move rather than copy when it came from Downloads or a loose
    Drive location, so there is one copy.

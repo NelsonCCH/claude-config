@@ -8,7 +8,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-MAX_CHARS = 8000  # STATUS.md is meant to be one page; never flood the context if it has grown
+MAX_CHARS = 12000  # STATUS.md is meant to be one page; never flood the context if it has grown
 
 
 def main() -> None:

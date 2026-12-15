@@ -149,8 +149,8 @@ def unindexed_docs(cwd: Path, since: float) -> list[str]:
 
 # Living documents and their character caps (project-method references/documents.md). A cap is where to cut or
 # split. Characters, not lines: a line cap taught agents to squeeze several facts into one very long line.
-DOC_CAPS = {"AGENTS.md": 12_000, "BRIEF.md": 6_000, "ARCHITECTURE.md": 15_000, "SPEC.md": 30_000,
-            "DECISIONS.md": 15_000, "STATUS.md": 6_000}
+DOC_CAPS = {"AGENTS.md": 12_000, "BRIEF.md": 6_000, "ARCHITECTURE.md": 22_000, "SPEC.md": 30_000,
+            "DECISIONS.md": 15_000, "STATUS.md": 10_000}
 
 
 def oversize_docs(cwd: Path, since: float) -> list[str]:
@@ -286,7 +286,8 @@ def main() -> None:
                             "or delete the document if nobody needs it):\n" + "\n".join(f"- {d}" for d in docs[:MAX_ITEMS]))
         big = oversize_docs(cwd, start)
         if big:
-            sections.append("Living documents over their size cap (cut what is done, stale or stated elsewhere; settle "
+            sections.append("Living documents over their size cap (cut what is done, stale or stated elsewhere, never an "
+                            "item that is open, unbuilt or waiting for Nelson; settle "
                             "DECISIONS \"Current\" into tests, code comments or SPEC; move reports to "
                             "docs/frozen-records-do-not-edit/; never squeeze lines; see project-method "
                             "references/documents.md \"Consolidation\"):\n" + "\n".join(f"- {b}" for b in big))

@@ -27,15 +27,21 @@ Every document, either class, starts with one line: purpose, reader, when to rea
 All at the repo root. Each cap is the point to split or cut, not a target. Caps count characters, not lines:
 a line cap only taught agents to squeeze several facts into 600-character lines (a past project's `DECISIONS.md`, 2026-12-07).
 When a file passes its cap, cut or move content; never compress it.
+**Never drop open work to fit.** An item that is unbuilt, undecided or waiting for Nelson leaves a document only
+when it is done or he drops it. Cut finished detail first; if that is not enough, go over the cap and say so. (A
+project's `STATUS.md`, rewritten twice to fit its cap, lost a designed but unbuilt part; the pipeline was then tested
+without it and failed, 2026-12-15.)
+**`SPEC.md` is the register of what is built.** Update each line's status when the part lands, and read the `todo`
+lines before any evaluation: a verdict on a system with unbuilt parts says which parts were missing.
 
 | File | Holds | Rules | Cap |
 |---|---|---|---|
 | `AGENTS.md` | How we work (method, rigour, review), project rules, the must-read index | No status, no changelog. Loaded by the harness every session. Holds the proposal rule (see "Decisions") | ~12,000 chars |
 | `BRIEF.md` | Problem, user, success, non-goals, constraints, riskiest assumptions | Chinese, full plain sentences with no unexplained terms (Nelson reads it). Marked "direction, not spec" | ~6,000 chars |
-| `ARCHITECTURE.md` | The system map: the user's main flow step by step, which part serves each step, how parts connect, data, main tools, and why | English. Read by every agent, so each knows how its piece serves the whole. Rewritten when the direction changes | ~15,000 chars |
+| `ARCHITECTURE.md` | The system map: the user's main flow step by step, which part serves each step, how parts connect, data, main tools, and why | English. Read by every agent, so each knows how its piece serves the whole. Rewritten when the direction changes | ~22,000 chars |
 | `SPEC.md` | One line per behaviour the user sees, each with one or two concrete examples, a status (`todo` / `passes`) and a short "because" when the reason is not obvious; the not-building list | Chinese (Nelson keeps or drops lines). The examples become end-to-end acceptance tests. Only the current version in detail; split by area past the cap | ~30,000 chars |
 | `DECISIONS.md` | "Current": decisions not yet settled where they act (see "Decisions"). "Rejected, do not retry": option, why it failed or was refused, one line each | "Current" shrinks as decisions settle; "Rejected" is never pruned | ~15,000 chars |
-| `STATUS.md` | Where we are on the tree, next steps (the work list), open questions for Nelson, parked items, risks; later phases one line each | One page. Rewritten, never appended. Injected at every session start and after compaction | ~6,000 chars |
+| `STATUS.md` | Where we are on the tree, next steps (the work list), open questions for Nelson, parked items, risks; later phases one line each | One page. Rewritten, never appended. Injected at every session start and after compaction | ~10,000 chars |
 
 **No other document types.** Something to track goes into one of these or into a record. Roadmaps go to `STATUS.md`
 (later phases one line each); open items and to-dos to `STATUS.md` "Next" and "Parked" (or GitHub Issues if they

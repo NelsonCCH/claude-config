@@ -46,6 +46,11 @@ Each part is a `##` heading; each topic inside is a numbered `###` section that 
 | G 評估與量度理念 | What we really want to measure, metric definitions (numerator, denominator, benchmark), how ground truth is built and its limits, whether we may be optimising the wrong thing, the real cost of each error type, which results are comparable, what the evidence can and cannot prove, the gap between technical scores and user value | 先把分母問清楚 · 這個分數回答了甚麼，沒有回答甚麼？ |
 | H 限制、經驗與未決問題 | Known implementation gaps, data, cost and dependency limits, fundamental limits, unverified assumptions, open disputes, lessons for the next product, what we would keep or rethink if starting today | 我們究竟證明了甚麼？ · 回到原來的問題 |
 
+Add a closing part, **帶到下一版的原則**, once the body has more than a handful of sections: one table row per
+principle (principle, the case that prompted it, status: approved or retrospective synthesis, link to the section),
+grouped by theme, with **no fixed number**; it grows as principles are found. It collects what is scattered through
+the body and adds nothing new; it is what survives a full rewrite.
+
 Parts need not appear in this order or under these names. A project told best as a story may run A, B, C, then a
 part per major question, then G and H.
 

@@ -85,6 +85,22 @@ agent's private reasoning is not recorded; the arguments, evidence and positions
 - An unresolved but important discussion goes to the "still under discussion" appendix with each side's reasoning
   and what would decide it; it moves into the body when decided.
 
+## Plain words, no internal codes
+
+Write trial, work-package and spec-line codes (V1b, P3, SPEC C9) as plain names in the prose, tables and link
+texts: the reader must not need a lookup table to follow the story (Nelson, 2026-12-16, after a draft used them
+throughout). Keep the codes where agents need them: in file names and link targets, and in an agent-facing map
+(for example `docs/trials/INDEX.md`: code, the plain name used in Chinese documents, what it tested, record). Use the
+same plain name every time so the map stays one-to-one.
+
+## Attributions to Nelson
+
+A sentence that says Nelson asked, proposed or preferred something carries the date and, where it exists, the
+record. A first draft written from one conversation tends to make older ideas look new ("in this review Nelson
+said...") and to lose the recorded reason (a constraint taken for budget reasons retold as a research choice). Before
+handing over a draft, have a subagent check every attribution against the project's records and fix what is only
+partly supported.
+
 ## Do not
 
 - Do not invent discussions, reasons, evidence or experiments. Unknown reasons are marked unknown or inferred.

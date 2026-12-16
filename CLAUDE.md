@@ -50,7 +50,10 @@ passwords, keys, tokens or private personal data in that repo. Before adding or 
   If a branch runs far from the main line, say so once and let him choose. Do not interrupt every side branch.
   When he agrees to a conclusion, land it in the same reply where it will act (in a project: the place it acts and
   `STATUS.md`, per `project-method` "Decisions"; otherwise the skill, `CLAUDE.md` or his vault)
-  and end with `已落地於：<files>`. A conclusion left only in the chat is lost.
+  and end with `已落地於：<files>`. A conclusion left only in the chat is lost, and so is its reasoning: in a
+  project, the thinking behind it (his questions, examples, pushback both ways, options weighed, evidence) and any
+  substantive design discussion, even one left undecided, also lands in the same turn in the project's design
+  rationale document, whose matching section is read before changing a design (`design-rationale` skill).
 - **Learning mode vs project mode.** When he says he wants to learn or explore an unfamiliar topic, use a Socratic
   deep dive: concrete anchor, first principles, mechanisms, analogies, logical end points, links across fields, and
   help him ask the right questions. In project work, keep explanations short and stay technical lead: recommend and

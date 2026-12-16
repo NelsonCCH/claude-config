@@ -42,6 +42,7 @@ lines before any evaluation: a verdict on a system with unbuilt parts says which
 | `SPEC.md` | One line per behaviour the user sees, each with one or two concrete examples, a status (`todo` / `passes`) and a short "because" when the reason is not obvious; the not-building list | Chinese (Nelson keeps or drops lines). The examples become end-to-end acceptance tests. Only the current version in detail; split by area past the cap | ~30,000 chars |
 | `DECISIONS.md` | "Current": decisions not yet settled where they act (see "Decisions"). "Rejected, do not retry": option, why it failed or was refused, one line each | "Current" shrinks as decisions settle; "Rejected" is never pruned | ~15,000 chars |
 | `STATUS.md` | Where we are on the tree, next steps (the work list), open questions for Nelson, parked items, risks; later phases one line each | One page. Rewritten, never appended. Injected at every session start and after compaction | ~10,000 chars |
+| `docs/design-philosophy-and-rationale.md` | Why the product is built this way: the problem as first stated and as understood later, principles and their conflicts, options weighed and rejected, experiments and what they overturned, the case behind each AI rule, how success is measured, open questions (Nelson, 2026-12-16) | Chinese. Never read whole and never at session start: list its headings, read the matching sections before a design change. Integrated by question, never appended as session notes; keeps superseded reasoning. Explains and links the other files, never restates their facts. Upkeep and template: `design-rationale` skill | none; kept navigable instead |
 
 **No other document types.** Something to track goes into one of these or into a record. Roadmaps go to `STATUS.md`
 (later phases one line each); open items and to-dos to `STATUS.md` "Next" and "Parked" (or GitHub Issues if they
@@ -74,8 +75,9 @@ root `.md` is not mentioned in `AGENTS.md`).
 ## Landing an agreed point
 
 When Nelson agrees to a conclusion, the same reply lands it: in the place it acts (see "Decisions"; `DECISIONS.md`
-"Current" only until it settles there, "Rejected" for a refusal), work it implies in `STATUS.md` "Next", and a final
-line `已落地於：<files>`. A direction that can only live as text still
+"Current" only until it settles there, "Rejected" for a refusal), work it implies in `STATUS.md` "Next", the
+reasoning behind it in the design-rationale document when it passes that skill's test, and a final line
+`已落地於：<files>`. The decision files hold the verdict in one line; the rationale holds the story. A direction that can only live as text still
 lands, in `BRIEF.md` or `ARCHITECTURE.md`, which every agent reads; text in a record or the chat does not act.
 
 ## Decisions: where they live so nobody has to remember them
@@ -124,7 +126,8 @@ passes its cap (the Stop hook names it):
 4. Delete documents about features that no longer exist, and ones whose content is better stated elsewhere.
 5. **Digest before deleting** elicitation material (interviews, white papers, direction papers): every non-goal,
    every rejected option with its reason, and every "why" behind a requirement must be in `BRIEF.md` or
-   `DECISIONS.md` first; add what is missing, then delete.
+   `DECISIONS.md` first, and the reasoning and examples worth keeping in the design-rationale document; add what is
+   missing, then delete.
 6. Settle `DECISIONS.md` "Current": move each decision to its strongest place (see "Decisions") with its reason,
    then delete it from "Current". Never prune "Rejected".
 7. Check the index lines still point at real files.
@@ -154,7 +157,10 @@ When Nelson asks to adopt this set in a running project:
 
 - `session_status.py` (SessionStart, also after compaction): injects `STATUS.md` when the repo has one.
 - `stop_check.py` (Stop): reminds once when this session committed but did not update `STATUS.md`, when a new
-  document is missing from the `AGENTS.md` index, and when a living document this session touched is over its cap.
+  document is missing from the `AGENTS.md` index, when a living document this session touched is over its cap, and
+  when this turn changed decision, spec, architecture, steering or trial files but not the design-rationale document.
+- `session_status.py` also says, after a compaction, to record any unrecorded design reasoning from the summary,
+  and at startup notes when a project has no design-rationale document.
 
 Stop there: no generators, sync engines or read tracking; they cost more than the drift they prevent.
 

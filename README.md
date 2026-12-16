@@ -21,8 +21,10 @@ noreply address.
     config) the edited file; templates in `skills/coding-discipline/templates/`.
   - `commit_check.py`: sends back a commit that weakens tests or checks without a `Test-change:` line.
   - `stop_check.py`: before a turn ends, reminds once about leftover processes, stray new files, untested edits, a
-    `STATUS.md` not updated after commits, and new documents missing from the `AGENTS.md` index.
-  - `session_status.py`: at session start and after compaction, injects the project's `STATUS.md` if it has one.
+    `STATUS.md` not updated after commits, new documents missing from the `AGENTS.md` index, and a turn that changed
+    decision, spec, steering or trial files without touching the design-rationale document.
+  - `session_status.py`: at session start and after compaction, injects the project's `STATUS.md` if it has one, and
+    points to the design-rationale document (after a compaction: save unrecorded reasoning now).
 - **Agents** (`agents/`): global custom subagent types; on the PC `~/.claude/agents` is a junction to it.
   `files-worker` (files and shell only) is the cheap default for repeated subagent jobs. Agents for one project live
   in that project's `.claude/agents/`.

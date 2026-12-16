@@ -19,7 +19,7 @@ The root is the idea; each layer down is more specific; the leaves are functions
 | Layer | Decides | Writes to | Good enough when |
 |---|---|---|---|
 | 0 Idea | Worth exploring? | nothing yet | Nelson can say who would use it and why |
-| 1 Intent | User, problem, what success looks like, non-goals, budget, life span, cost of being wrong, riskiest assumptions | `BRIEF.md` (Chinese, short, full plain sentences) | Every line is answered or marked as an assumption |
+| 1 Intent | User, problem, what success looks like, non-goals, budget, life span, cost of being wrong, riskiest assumptions | `BRIEF.md` (Chinese, short, full plain sentences); start `docs/design-philosophy-and-rationale.md` with the origin and how the problem was first understood (`design-rationale` skill) | Every line is answered or marked as an assumption |
 | 2 Approach | How we work: the method mix, what to prove first, how Nelson reviews, rigour per part (one-way or two-way door) | `AGENTS.md` "How we work" (about 30 lines) | The riskiest assumptions each have a plan: a prototype or "accept and move on" |
 | 3 Scope | First version a real user can try; not-building list | `SPEC.md` | Each line is one behaviour in plain words with one or two concrete examples; Nelson kept or dropped every line; for an app people operate, a clickable prototype of the main jobs was walked by an agent and by Nelson (`app-ux` loop), and what that found is in the spec |
 | 4 Shape | Platform, data, structure, main tools; the system map: the user's main flow, which part serves which step, how parts connect | `ARCHITECTURE.md` (1-2 pages, read by every agent) | The first version can be built without a new big choice, and every planned part has a place on the main flow |
@@ -48,7 +48,8 @@ Do not plan later versions in detail; they get one line in `STATUS.md` until the
 5. **He decides; land it in the same reply,** then say which node comes next and why. Landing means: the decision
    and its reason where it acts (`DECISIONS.md` "Current" until it settles, "Rejected" for a refusal); the living
    document it changes (`BRIEF`, `ARCHITECTURE`, `SPEC`) updated, so a
-   direction change reaches every later agent; any work it implies in `STATUS.md` "Next"; and the reply ends with
+   direction change reaches every later agent; any work it implies in `STATUS.md` "Next"; the reasoning, options and
+   evidence behind it in the design-rationale document (`design-rationale` skill); and the reply ends with
    `已落地於：<files>`. A conclusion left only in the chat, or only in a record nobody reads at start, is lost; the
    receipt line lets Nelson see at a glance when a landing was skipped.
 
@@ -106,7 +107,8 @@ Do not plan later versions in detail; they get one line in `STATUS.md` until the
   end-to-end test of the user's flow, not "built and unit-tested".
 - **Elicitation documents are scaffolding.** Requirement interviews, white papers and early direction papers are
   deleted once digested, after checking that every non-goal, every rejected option with its reason, and every "why"
-  is in `BRIEF.md` or `DECISIONS.md`; otherwise a later agent re-proposes what Nelson already rejected.
+  is in `BRIEF.md`, `DECISIONS.md` or the design-rationale document; otherwise a later agent re-proposes what Nelson
+  already rejected.
 
 ## Picking up an existing project
 

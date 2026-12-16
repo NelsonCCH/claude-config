@@ -14,9 +14,11 @@ Checks, in the session's working directory:
 0. The turn's final reply is mostly English (any folder), unless Nelson asked for English in his last prompt.
 5. Code files in the project edited in this turn with no test, lint or type-check command run after the last edit.
 6. Living documents (AGENTS, BRIEF, ARCHITECTURE, SPEC, DECISIONS, STATUS) over their character cap, if touched this session.
+7. Decision, spec, architecture, steering or trial files changed in this turn but not the design-rationale document.
 Off switch: env CLAUDE_STOP_CHECK=0.
 """
 import json
+import math
 import os
 import re
 import subprocess
@@ -176,6 +178,62 @@ def oversize_docs(cwd: Path, since: float) -> list[str]:
     return found
 
 
+RATIONALE_DOC = "docs/design-philosophy-and-rationale.md"  # design-rationale skill's default location
+# Files whose change usually means a decision, a design turn or an experiment result settled this turn.
+DESIGN_FILES = re.compile(r"^(DECISIONS|SPEC|ARCHITECTURE|BRIEF)\.md$|(^|/)(steering|prompts?|trials)/", re.I)
+
+
+def turn_start(transcript: Path) -> float:
+    """Timestamp of Nelson's last prompt, so the rationale check looks at this turn only and fires once per turn."""
+    stamp = 0.0
+    for line in transcript.read_text(encoding="utf-8").splitlines():
+        if line.strip():
+            row = json.loads(line)
+            if is_prompt(row) and row.get("timestamp"):
+                stamp = datetime.fromisoformat(row["timestamp"].replace("Z", "+00:00")).timestamp()
+    return stamp
+
+
+def rationale_not_updated(cwd: Path, since: float) -> str:
+    """A reminder when this turn changed decision, spec, architecture, steering or trial files but not the design
+    rationale document (design-rationale skill; Nelson, 2026-12-16: the reasoning behind decisions was lost in chat).
+    Projects without the document are reminded only if they follow project-method (they have STATUS.md)."""
+    def git(*args: str) -> list[str]:
+        r = subprocess.run(["git", "-C", str(cwd), *args], capture_output=True, text=True, encoding="utf-8",
+                           errors="replace", timeout=30)
+        return [x.strip().strip('"') for x in r.stdout.splitlines() if x.strip()] if r.returncode == 0 else []
+    top = git("rev-parse", "--show-toplevel")
+    if not top or since <= 0:
+        return ""
+    root = Path(top[0])
+    has_doc = (root / RATIONALE_DOC).is_file()
+    if not has_doc and not (root / "STATUS.md").is_file():
+        return ""
+    # Round up: git compares whole seconds, and rounding down let a commit from just before the prompt count.
+    changed = set(git("log", f"--since=@{math.ceil(since)}", "--format=", "--name-only"))
+    for line in git("status", "--porcelain", "--untracked-files=all"):
+        rel = line[3:].strip('"')
+        try:
+            if (root / rel).stat().st_mtime >= since:  # uncommitted edits from earlier turns do not count
+                changed.add(rel)
+        except OSError:
+            continue
+    changed = {c.replace("\\", "/") for c in changed}
+    if RATIONALE_DOC in changed:
+        return ""
+    design = sorted(c for c in changed if DESIGN_FILES.search(c))
+    if not design:
+        return ""
+    files = ", ".join(design[:5])
+    if has_doc:
+        return (f"This turn changed {files} but not {RATIONALE_DOC}. If the reasoning behind it (Nelson's questions, "
+                "examples, pushback, options weighed, evidence, what overturned an assumption) passes the six-month "
+                "test, fold it into the section that owns the question now (design-rationale skill); otherwise say in "
+                "one line why nothing needs recording.")
+    return (f"This turn changed {files}, and the project has no {RATIONALE_DOC}. If the reasoning behind it is worth "
+            "keeping, propose starting the document to Nelson (design-rationale skill); otherwise ignore this.")
+
+
 def is_prompt(row: dict) -> bool:
     if row.get("type") != "user" or row.get("isMeta"):
         return False
@@ -291,6 +349,9 @@ def main() -> None:
                             "DECISIONS \"Current\" into tests, code comments or SPEC; move reports to "
                             "docs/frozen-records-do-not-edit/; never squeeze lines; see project-method "
                             "references/documents.md \"Consolidation\"):\n" + "\n".join(f"- {b}" for b in big))
+        why = rationale_not_updated(cwd, turn_start(transcript))
+        if why:
+            sections.append(why)
         files = new_untracked(cwd, start)
         if files:
             sections.append("New untracked files since this session started (commit them if they belong to the work, "

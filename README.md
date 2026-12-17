@@ -9,6 +9,9 @@ noreply address.
 - **On his PC:** `~/.claude/CLAUDE.md` contains one line importing this repo's `CLAUDE.md`, and each
   `~/.claude/skills/<name>` is a junction to `skills/<name>` here, so edits made on the PC are edits to this repo.
   Commit and push after each change (Nelson's standing permission, 2026-12-01).
+- **On his MacBook:** same model as the PC, with symlinks instead of junctions: clone this repo to
+  `~/Documents/GitHub/claude-config` and run `bash mac-install.sh` (idempotent; re-run after a new skill appears).
+  Edits on the Mac are edits to this repo; commit and push from there. Added 2026-12-17 for piano play.
 - **In cloud sessions (claude.ai/code):** the environment's setup script (`cloud-setup.sh`, pasted into the cloud
   environment settings) clones this repo at the start of every session and runs `cloud-install.sh`, which copies
   `CLAUDE.md`, `skills/` and `hooks/` into `~/.claude` and installs the hooks. Only `cloud-setup.sh` is pasted, so

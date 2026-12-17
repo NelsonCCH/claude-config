@@ -10,7 +10,9 @@ noreply address.
   `~/.claude/skills/<name>` is a junction to `skills/<name>` here, so edits made on the PC are edits to this repo.
   Commit and push after each change (Nelson's standing permission, 2026-12-01).
 - **On his MacBook:** same model as the PC, with symlinks instead of junctions: clone this repo to
-  `~/Documents/GitHub/claude-config` and run `bash mac-install.sh` (idempotent; re-run after a new skill appears).
+  `~/Documents/GitHub/claude-config` and run `bash mac-install.sh` (idempotent; re-run after a new skill appears). It
+  writes the absolute path of a Python 3.11+ (e.g. Homebrew `python3.12`) into the hook commands, since `python3` on
+  a Mac may be older and the hooks need `tomllib`.
   Edits on the Mac are edits to this repo; commit and push from there. Added 2026-12-17 for piano play.
 - **In cloud sessions (claude.ai/code):** the environment's setup script (`cloud-setup.sh`, pasted into the cloud
   environment settings) clones this repo at the start of every session and runs `cloud-install.sh`, which copies

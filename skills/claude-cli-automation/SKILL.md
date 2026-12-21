@@ -67,6 +67,13 @@ def run_claude(prompt: str, model: str = "sonnet", effort: str = "medium",
 - **Auth failure**: JSON `is_error: true` with `"not logged in"` → user must run `claude` interactively once to re-auth.
 - **Turn limit hit**: stdout starts with `"Error: Reached max turns"` → bump `--max-turns` or partition the work.
 - **CLI not on PATH**: `FileNotFoundError` on Popen → install Claude Code (https://claude.ai/code).
+- **Settings-file clash when several jobs call the CLI at once** (measured 2026-12-21: 13 times in 70 minutes with four
+  jobs running): every `claude` process reads and writes `~/.claude.json`; a read during another's write exits with
+  `Claude configuration file ... is corrupted: JSON Parse error: Unexpected EOF`. The file is intact, so retry after a
+  few seconds with random spread; never restore or overwrite it. A crash with no output (exit 3221226505) is retried
+  the same way. Without the retry one clash ended a 95-minute run, and steps that swallow errors had already lost work.
+- **Count the calls that failed and were not recovered at the end of every run.** For a test or evaluation the number
+  must be 0, or machine faults are scored as the model's misses.
 - **Multi-turn token under-reporting**: in agentic sessions (`--max-turns 0`), `usage.{input,output}_tokens` may report only the *last* turn while `total_cost_usd` reflects the whole session. If `cost_usd > 0.01` but tokens look tiny, reverse-estimate from cost.
 
 ## Architecture: CLI-primary, API-fallback

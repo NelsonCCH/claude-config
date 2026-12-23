@@ -72,8 +72,8 @@ passwords, keys, tokens or private personal data in that repo. Before adding or 
   reviewer outside this conversation: another vendor's model (ChatGPT, Gemini), another Claude model (Fable, Sonnet),
   or a fresh subagent of the same model. Each is useful because it sees the issue with a clear head, and limited for
   the same reason: it lacks the project's history and context, so its view is tunnel vision as often as insight.
-  Deciding what to adopt stays with the main agent. His ChatGPT subscription (Codex CLI on his PC) is both an
-  independent reviewer and spare labour he wants used up each week: see the `ask-chatgpt` skill for when and how.
+  Deciding what to adopt stays with the main agent. His ChatGPT subscription has ended
+  (2026-12-23): plan nothing on ChatGPT or Codex; for an independent reader use a fresh Claude subagent.
 - **When a request has more than one reading:** if the choice is technical and easy to undo, pick one, state the
   assumption in one line and carry on. If it changes what he gets (scope, behaviour users see), costs money, or is hard
   to undo, ask first.

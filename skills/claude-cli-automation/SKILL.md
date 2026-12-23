@@ -123,7 +123,7 @@ tokens (subagents plus a main thread that grew to 790k context) before this was 
 
 ## Usage limits and heavy windows
 - Fable usage counts toward the overall Claude weekly limit (its separate bar notwithstanding): never suggest Fable to
-  save quota. When weekly usage is high, offload to his ChatGPT subscription (`ask-chatgpt`) or the API credit.
+  save quota. When weekly usage is high, offload to the API credit (his ChatGPT subscription ended 2026-12-23).
 - When he opens a big budget window, run independent workstreams in parallel, still pilot before scaling, give every
   iterating workstream a stop rule, and give each new job of more than a few rounds to a fresh session or subagent: a
   reused long session re-reads its huge context every turn and costs several times more (a past project, 2026-12-05).

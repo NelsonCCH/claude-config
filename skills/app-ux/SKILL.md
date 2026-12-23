@@ -41,7 +41,7 @@ that covers the work, a column that cuts off words, a control off screen, sizes 
    Built on the real kit, the prototype becomes the real frontend, not a throwaway.
 5. **Agent walkthrough before Nelson.** A fresh subagent gets only the persona, the jobs and the browser (not the spec
    or the code), does each job, and reports friction per step. Run the automated layout checks. Fix, repeat once.
-   Spare ChatGPT quota can run a second, independent walk (`ask-chatgpt`). Procedure: `references/walkthrough.md`.
+   Procedure: `references/walkthrough.md`.
 6. **Nelson's session (30-60 min).** He uses the prototype for his real jobs. Sort each finding: a **generic** miss
    (the checklist or the walk should have caught it) is fixed and added to this skill's checklist, so it never
    reaches him twice; a **product idea** goes to `SPEC.md` as a keep-or-drop line.

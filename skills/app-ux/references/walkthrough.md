@@ -25,7 +25,6 @@ Cover these scenarios, not only the happy path:
 - **Hand-off between screens:** after each job, where does the user want to go next, and is it one click away?
 
 Use the browser tools (Playwright or the in-app browser). A walker that only reads the HTML misses most layout faults.
-Run a second walk with ChatGPT on spare quota when the flow is new (`ask-chatgpt`); they find different things.
 
 Treat the report as input: fix generic misses at once, put product ideas on Nelson's keep-or-drop list.
 

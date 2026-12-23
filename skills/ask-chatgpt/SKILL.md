@@ -1,42 +1,13 @@
 ---
 name: ask-chatgpt
-description: Use OpenAI's models (ChatGPT, GPT Sol / Terra / Luna) for Nelson, from any directory or project, through his flat-rate ChatGPT subscription (Codex CLI on his PC); his pay-per-token API key is reserved for image generation and used for text only when he asks for it by name. Use when he asks to "ask ChatGPT", "get GPT's opinion", "use Codex", "have another model review / attack / critique this", "third-party review", or to cross-check a plan, document, code, proof or decision with a different AI; and whenever you plan work that could go to spare ChatGPT tokens (bulk checks, labelling, verification passes, independent reviews) or Claude's weekly limit is getting tight. Attaches PDFs, images and text/code files.
+description: Ask an OpenAI text model (GPT Sol / Terra / Luna) one question for Nelson through his pay-per-token API key. Use ONLY when he himself asks for ChatGPT, GPT or OpenAI by name in the current request. Never on your own initiative and never for reviews, bulk checks, labelling or spare capacity: his ChatGPT subscription and its Codex CLI ended in December 2026; use Claude subagents for those.
 ---
 
-# Use ChatGPT (subscription via Codex CLI, or API key)
+# Ask ChatGPT (API key only, on his explicit request)
 
-Text work goes through the subscription (route 1). Nelson keeps his OpenAI API credit for image generation (the
-`image-gen` skill, mostly for his games, since Claude cannot make images); route 2 is only for when he explicitly
-asks for the API on a text task (Nelson, 2026-12-05).
+**Nelson's ChatGPT subscription ended (he said so on 2026-12-23; the account is on the free level).** Do not call Codex CLI, and do not plan work on ChatGPT: for an independent reader use a fresh Claude subagent, a different Claude model if the point is another set of eyes. If he subscribes again, git history of this file has the Codex route.
 
-## Route 1: the ChatGPT subscription through Codex CLI (preferred)
-
-Nelson pays a flat US$20/month for ChatGPT (Plus, not Pro); unused quota is waste, but it is small next to his Claude
-plan: a 6-lane generation run at high effort used up what was left of it in 3 minutes (2026-12-08). Before a long or
-parallel run, check the remaining usage and size the run to it; a run that hits the limit stalls until the reset
-time Codex names. Its purposes
-(Nelson, 2026-12-05):
-1. **Independent second opinion** that covers Claude's blind spots when Claude reviews its own work.
-2. **Spare labour:** give it suitable work (bulk checks, labelling, verification passes) and use the quota up each
-   week; no need to hold it back for the reset. His own chat use is low priority.
-
-Rules:
-- **Never let Codex review what Codex produced;** Claude reviews Codex's work, and Codex reviews Claude's.
-- When its output feeds a measured pipeline (e.g. an AI check), measure Codex on the same evaluation set first.
-- **Only on his PC.** Codex CLI runs with his ChatGPT login on his machine; a Claude Code web session in Anthropic's
-  cloud container has no Codex login and cannot use this route. There, say so and leave the task for a session on
-  his PC; do not switch to the API instead.
-- Call it from an empty or task-only folder, never a project root (it reads `AGENTS.md` there and would follow the
-  project's agent rules). Pattern used in his projects:
-  `codex exec --skip-git-repo-check --ephemeral -s read-only -o last-message.txt - < brief.md`
-  (`-i image.png` attaches an image; `-m` picks a model; run several in parallel with `run_in_background`). Write
-  the brief to a file first; it must be self-contained.
-- When the quota runs out, Codex reports a usage-limit error: stop, do not retry, note what is left.
-
-## Route 2: the OpenAI API with his key (pay per token, only on his explicit request)
-
-Not a fallback for route 1: use it for text only when Nelson asks for the API by name. Works from any folder;
-everything is below.
+What is left is his OpenAI API key, whose credit he keeps for images (`image-gen`). Use it for text only when he asks for it by name, and say first that it costs money per call. Works from any folder.
 
 ### Where the key is
 

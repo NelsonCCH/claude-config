@@ -10,7 +10,8 @@ Three nets:
 0. Code that would open such a browser is sent back when an agent writes it, whatever file it is in. This is the one
    place every launcher passes: net 1 cannot see one that is imported or started from another file.
 1. A command that would open such a browser is refused: named in the command itself, in a script it runs, in the npm
-   script behind it, or in the Playwright config of its folder.
+   script behind it, or in the Playwright config of its folder. Files it only reads, moves or checks do not count
+   (loosened with Nelson's word on 2026-12-24, after net 0 was added).
 2. Whatever slipped through is seen by its harm: when Windows has counted several failed logons in the last ten
    minutes, every command that may open a browser is refused until they have run out.
 Playwright's own headless shell holds no such code (no LogonUser in the file), so it needs no protection.
@@ -36,7 +37,23 @@ SAFE = "os_password_blank"
 MAY_OPEN = re.compile(r"playwright|chrom(?:e|ium)|msedge|puppeteer|selenium|--headless", re.I)
 SCRIPT = re.compile(r"""[^\s"'=;&|()]+\.(?:ts|tsx|mts|mjs|cjs|js|py|ps1|sh|cmd|bat)\b""")
 QUOTED = re.compile(r"""["']([^"'\n]+\.(?:ts|tsx|mts|mjs|cjs|js|py|ps1|sh|cmd|bat))["']""")
-READS = re.compile(r"^\s*(?:grep|rg|cat|sed|head|tail|ls|git|wc|awk|echo|find|diff|Get-Content|Select-String)\b")
+BEFORE = r"^\s*(?:(?:do|then|else|if|while|until|!|time|\(|\{|timeout\s+\S+|\w+=[^\s\"'$`]*)\s+)*"
+PROGRAM = r"""(?:"[^"]*"|'[^']*'|[^\s"']+)"""
+READS = re.compile(  # these name, read, move or check a file, and never start it
+    BEFORE + r"(?:(?:grep|egrep|rg|cat|sed|head|tail|ls|git|wc|awk|echo|printf|find|diff|cmp|sort|uniq|cut|tr|tee|stat|file|du"
+    r"|test|\[|\[\[|cp|mv|rm|mkdir|touch|ruff|pyright|mypy|eslint|tsc|prettier"
+    r"|Get-Content|Select-String|Get-ChildItem|Get-Item|Test-Path|Copy-Item|Move-Item|Remove-Item|Write-Output|Write-Host)"
+    r"(?=\s|$)|npx\s+(?:tsc|eslint|prettier|pyright)\b"
+    r"|" + PROGRAM + r"(?:\s+-(?!m\b|c\b)\w+(?:\s+utf8)?)*\s+-m\s+(?:py_compile|compileall|json\.tool|ruff|pyright|mypy)\b)"
+)
+STARTS_INSIDE = re.compile(  # a reader that starts something after all, or writes a script
+    r"\$\(|`|[<>]\(|\s-(?:exec|execdir|ok)\b|^\s*(?:echo|printf)\b.*>\s*\S+\.(?:ts|mjs|cjs|js|py|ps1|sh|cmd|bat)\b", re.S
+)
+INNER = re.compile(r"""\$\(((?:[^()'"]|'[^']*'|"[^"]*")*)\)""")  # $(...) with no other bracket in it
+INERT = re.compile(r"^\s*(?:(?:for|done|fi|cd|export|Set-Location)\b.*|[({})]|\$?\w+\s*=\s*(?:\"[^\"]*\"|'[^']*'|[^\s\"']*))\s*$", re.S)
+SHELL = re.compile(  # it runs what the pipe feeds it
+    r"^\s*(?:(?:bash|sh|zsh|pwsh|powershell|cmd|iex|Invoke-Expression)\b|(?:\S*python\S*|py|node|tsx)(?:\s+-)?\s*$)"
+)
 
 HOW = (
     "How to do it instead: (a) Playwright: leave out `channel` and stay headless, then it uses its own "
@@ -133,9 +150,63 @@ def behind(command: str, start: Path) -> dict[str, str]:
     return texts
 
 
+def split(command: str) -> list[list[str]]:
+    """Its statements, each as the parts of its pipe. What stands in quotes or in a comment separates nothing."""
+    statements, quote, at = [[""]], "", 0
+    while at < len(command):
+        char, two = command[at], command[at : at + 2]
+        if not quote and char == "#" and (at == 0 or command[at - 1].isspace()):
+            at = end if (end := command.find("\n", at)) >= 0 else len(command)
+            continue
+        if quote != "'" and two in ('\\"', "\\'"):
+            statements[-1][-1] += two
+            at += 2
+            continue
+        if quote or char in "\"'":
+            quote = "" if char == quote else quote or char
+        elif two in ("&&", "||") or char in ";\n" or (char == "&" and command[at - 1 : at] != ">" and two != "&>"):
+            statements.append([""])
+            at += 2 if two in ("&&", "||") else 1
+            continue
+        elif char == "|":
+            statements[-1].append("")
+            at += 1
+            continue
+        statements[-1][-1] += char
+        at += 1
+    if quote:  # misread quotes: judge every piece by itself
+        return [[part] for part in re.split(r"&&|\|\||;|\n", command)]
+    return statements
+
+
+def started(command: str) -> str:
+    """The parts of a command that start something; empty when it only reads, moves or checks files."""
+    inside: list[str] = []
+
+    def lift(found: re.Match[str]) -> str:
+        inside.append(found.group(1))
+        return f"__inner{len(inside) - 1}__"
+
+    command = re.sub(r"\$\(\([^()]*\)\)", "0", command)
+    while INNER.search(command):
+        command = INNER.sub(lift, command)
+    kept = []
+    for pipe in split(command):
+        fed = any(SHELL.match(part) for part in pipe[1:])  # text piped into a shell is run
+        for part in pipe:
+            bare = re.sub(r"'[^']*'", "''", part)
+            if part.strip() and (fed or not READS.match(part) or STARTS_INSIDE.search(bare)):
+                kept.append(part)
+    if all(INERT.match(part) and "$(" not in part and "`" not in part for part in kept):
+        kept = []
+    running = "\n".join(kept + [text for inner in inside if (text := started(inner))])
+    for number in range(len(inside) - 1, -1, -1):
+        running = running.replace(f"__inner{number}__", f" {inside[number]} ")
+    return running
+
+
 def refusal(command: str, start: Path, count: int) -> str | None:
-    parts = [part for part in re.split(r"&&|\|\||;|\n", command) if not READS.match(part)]
-    running = "\n".join(part for part in parts if part.strip())
+    running = started(command)
     if not running:
         return None
     texts = behind(running, start)

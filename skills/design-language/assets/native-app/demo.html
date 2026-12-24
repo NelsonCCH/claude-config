@@ -34,11 +34,11 @@
           <button class="button button-main" style="width: 100%; margin-top: 12px" id="open">記錄一段路</button>
         </section>
         <section>
-          <div class="section" style="margin-top: 4px"><h2>最近走過</h2><a class="link" href="#routes">全部</a></div>
+          <div class="section" style="margin-top: 4px"><h2>最近走過</h2><a class="link" href="#/routes">全部</a></div>
           <div class="group">
-            <a class="row" href="#routes"><span><strong>薄扶林水塘</strong><span class="meta">星期日，1 小時 20 分</span></span><span class="value">5.1 公里</span><span class="chevron"></span></a>
-            <a class="row" href="#routes"><span><strong>海濱長廊，中環至炮台山</strong><span class="meta">星期六，1 小時 5 分</span></span><span class="value">4.6 公里</span><span class="chevron"></span></a>
-            <a class="row" href="#routes"><span><strong>放工走路回家</strong><span class="meta">星期五，35 分</span></span><span class="value">2.4 公里</span><span class="chevron"></span></a>
+            <a class="row" href="#/routes"><span><strong>薄扶林水塘</strong><span class="meta">星期日，1 小時 20 分</span></span><span class="value">5.1 公里</span><span class="chevron"></span></a>
+            <a class="row" href="#/routes"><span><strong>海濱長廊，中環至炮台山</strong><span class="meta">星期六，1 小時 5 分</span></span><span class="value">4.6 公里</span><span class="chevron"></span></a>
+            <a class="row" href="#/routes"><span><strong>放工走路回家</strong><span class="meta">星期五，35 分</span></span><span class="value">2.4 公里</span><span class="chevron"></span></a>
           </div>
         </section>
       </div>
@@ -65,9 +65,9 @@
     </main>
 
     <nav class="tabbar" aria-label="主要分頁">
-      <a href="#today"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20v-7M12 20V5M19 20v-10" /></svg>今日</a>
-      <a href="#routes"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="18" r="2.5" /><circle cx="18" cy="6" r="2.5" /><path d="M8.5 18H15a3 3 0 0 0 0-6H9a3 3 0 0 1 0-6h6.5" /></svg>路線</a>
-      <a href="#me"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.5" r="3.7" /><path d="M4.8 20c.8-3.7 3.6-5.5 7.2-5.5s6.4 1.8 7.2 5.5" /></svg>我</a>
+      <a href="#/today"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20v-7M12 20V5M19 20v-10" /></svg>今日</a>
+      <a href="#/routes"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="18" r="2.5" /><circle cx="18" cy="6" r="2.5" /><path d="M8.5 18H15a3 3 0 0 0 0-6H9a3 3 0 0 1 0-6h6.5" /></svg>路線</a>
+      <a href="#/me"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.5" r="3.7" /><path d="M4.8 20c.8-3.7 3.6-5.5 7.2-5.5s6.4 1.8 7.2 5.5" /></svg>我</a>
     </nav>
 
     <dialog class="sheet" id="sheet" aria-labelledby="sheet-title"><div class="sheet-body">
@@ -83,10 +83,10 @@
     <script>
       const pages = [...document.querySelectorAll("main")];
       const show = () => {
-        const id = pages.some((p) => `#${p.id}` === location.hash) ? location.hash.slice(1) : "today";
+        const id = pages.some((p) => `#/${p.id}` === location.hash) ? location.hash.slice(2) : "today";
         for (const page of pages) page.hidden = page.id !== id;
         for (const tab of document.querySelectorAll(".tabbar a"))
-          tab.getAttribute("href") === `#${id}` ? tab.setAttribute("aria-current", "page") : tab.removeAttribute("aria-current");
+          tab.getAttribute("href") === `#/${id}` ? tab.setAttribute("aria-current", "page") : tab.removeAttribute("aria-current");
         scrollTo(0, 0);
       };
       addEventListener("hashchange", show);

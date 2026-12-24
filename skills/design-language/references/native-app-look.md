@@ -8,7 +8,8 @@ gallery style. For a desktop work tool (tables, editors), take the principles an
 Source: the Sakewa app (`C:/Users/Nelson/Documents/GitHub/Sakewa app`, 2026-12-22), which he called 似樣 for its texture, tabs and screens. He chose it by eye in the
 third round. Round 1 (ink wash, sake label, a cartoon frog pond) and round 2 (two flat "clean" styles with grey boxes
 where photos should be) were passed over. On his PC, look at `Sakewa app/screens/*.png` before starting: five screens say
-more than this page. Apple's Human Interface Guidelines were read on 2026-12-23 for the numbers marked HIG.
+more than this page. Elsewhere, look at `assets/native-app/example.png`: a plant app without photos, a test build from this
+guide. Apple's Human Interface Guidelines were read on 2026-12-23 for the numbers marked HIG.
 
 ## Why it worked (keep these, whatever the app is about)
 
@@ -39,7 +40,7 @@ With a component kit, map the tokens onto the kit instead; the kit keeps its key
 | Text sizes (HIG defaults) | large title 34 bold, section 22 bold, row title 17 semibold, body 17, second line 15, small 13, tab 11; nothing under 11 |
 | Font | the system stack (San Francisco and PingFang on Apple devices). Do not ship Apple's fonts or symbols |
 | Corners | hero 28, card 24, group and field 20 or 16, photo 18, buttons and chips fully round. Inner corner = outer minus padding |
-| Space | 16 at the screen's sides, 12 between cards, about 26 above a new section |
+| Space | 16 at the screen's sides, 12 between cards, 20 above a section's heading row |
 | Touch | 44 px or more; main button 54 high; main actions in the lower half |
 | Lines and shadow | hairline between rows, inset from the left; no border round cards; shadow only on what floats |
 
@@ -47,7 +48,7 @@ With a component kit, map the tokens onto the kit instead; the kit keeps its key
 
 - **Large title** at the top left of each main screen, on the ground, not inside a coloured header bar.
 - **Tab bar:** floating, rounded, translucent, icon with one word under it, current one in the accent. It moves between
-  sections; it does not run actions (HIG). Three to five. A raised centre disc is allowed only for the one task the app
+  sections; it does not run actions (HIG). "Add" is a round button at the top right of the list it adds to. Three to five. A raised centre disc is allowed only for the one task the app
   exists for. It stays visible in every section and is replaced by the action bar on a detail page.
 - **Translucent material** only on what floats over content (tab bar, action bar, round buttons on a photo), never on
   cards (HIG).
@@ -72,7 +73,8 @@ With a component kit, map the tokens onto the kit instead; the kit keeps its key
 - `viewport-fit=cover` and `env(safe-area-inset-*)`, or bars sit under the phone's home indicator.
 - Form text under 16 px makes an iPhone zoom in on focus.
 - `100dvh`, not `100vh`. No sideways page scroll. Tap highlight off; hover effects only under `@media (hover: hover)`.
-- Keep the scroll position when he goes back. Give every main screen its own address, so back works.
+- Keep the scroll position when he goes back. Give every main screen its own address, so back works. With hash
+  addresses write `#/today`, not `#today`, or the browser jumps to the element of that name.
 - `theme-color`, an app icon, and a manifest with `display: standalone`, so it opens without the browser's bars.
   (A single-file app cannot carry a manifest: use the `apple-mobile-web-app-*` meta tags.)
 - Wide window (he also uses half-width, full-width and a portrait monitor): the tabs become a sidebar and lists become

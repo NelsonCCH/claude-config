@@ -1,4 +1,4 @@
-"""PreToolUse hook (Bash, PowerShell): refuse shell heredocs / here-strings that carry code.
+"""PreToolUse hook (Bash, PowerShell): refuse shell heredocs / here-strings that carry code, and a Python without any.
 
 Why: a script body inside `python - <<'PY' ... PY` (or a heredoc written into a .py/.gd/.html file) gets mangled by
 the shell layer on this machine: `\\n`, `\\u00b7`, backslash line continuations and quotes change before the
@@ -8,6 +8,9 @@ so this hook enforces it for every session and subagent.
 
 Allowed: heredocs for plain text that is not code (git commit messages, appending prose to a .md file).
 Blocked: a heredoc / here-string fed to an interpreter, or redirected into a code/data file.
+Also blocked: a Python that is given no program (`python -`, `python - < /dev/null`, bare `python`). Agents slipped this
+no-op between other commands some 40 times on 2026-12-22 to 24; Python 3.14 then spins for ever, the command is moved to the
+background, and the Windows kernel loses about 4 GB an hour that only a restart gives back.
 """
 import json
 import re
@@ -27,6 +30,31 @@ REASON = (
     "(put throwaway scripts in your scratchpad directory), then run it with a plain command such as "
     "`python path/to/script.py`. Plain-text heredocs (git commit messages, prose appended to .md) are still fine."
 )
+
+EMPTY_REASON = (
+    "Blocked by ~/.claude/hooks/no_heredoc_scripts.py: this command starts a Python with no program (`python -` or bare "
+    "`python`, with nothing piped in). It does nothing useful, and Python 3.14 then spins for ever and fills the "
+    "memory of Nelson's PC until it has to be restarted (2026-12-24). Leave that part out; to run code, write a script "
+    "file and run it, or use `python -c`."
+)
+PYTHON_WORD = re.compile(r"(?:[^=]*[/\\])?(?:python[0-9.]*|py)(?:\.exe)?$|\$\{?(?:PY|PYTHON)\}?$", re.I)
+WORD = re.compile(r"""(?:"[^"]*"|'[^']*'|[^\s"'])+""")
+BEFORE = re.compile(r"(?:\w+=.*|&|\(|then|do|else|time|nohup|exec|nice|timeout|uv|run|-n|--?[a-z][\w-]*|\d+[smh]?)$", re.S)
+NO_PROGRAM = re.compile(r"-[bBdEiIOPqsSuv]*$|-3[\d.]*$|\d?>.*$|&$|<$|<?/dev/null$|\$null$|\)$")
+
+
+def empty_python(cmd: str) -> bool:
+    """Is there a command in the line that is a Python and nothing more: no script, no -c or -m, nothing piped in?"""
+    cmd = re.sub(r'"[^"\n]*\n[^"]*"|' + r"'[^'\n]*\n[^']*'", '"text"', cmd)  # a program or message over several lines
+    for command in re.split(r"&&|\|\||;|\n|(?<![>&])&(?![>&\d])", cmd):
+        first = command.split("|")[0]  # the later parts of a pipe get their program from it
+        words = WORD.findall(first)
+        while words and BEFORE.match(words[0]):
+            words.pop(0)
+        words = [word.strip("\"'") for word in words]
+        if words and "<<" not in first and "=$(" not in first and PYTHON_WORD.match(words[0]) and all(NO_PROGRAM.match(w) for w in words[1:]):
+            return True
+    return False
 
 
 def bash_violation(cmd: str) -> bool:
@@ -73,11 +101,12 @@ def main() -> None:
     if not cmd:
         return
     bad = bash_violation(cmd) if tool == "Bash" else ps_violation(cmd) if tool == "PowerShell" else False
-    if bad:
+    empty = not bad and tool in ("Bash", "PowerShell") and empty_python(cmd)
+    if bad or empty:
         print(json.dumps({"hookSpecificOutput": {
             "hookEventName": "PreToolUse",
             "permissionDecision": "deny",
-            "permissionDecisionReason": REASON,
+            "permissionDecisionReason": EMPTY_REASON if empty else REASON,
         }}))
 
 

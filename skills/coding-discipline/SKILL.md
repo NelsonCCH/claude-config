@@ -51,6 +51,12 @@ hook fires, do what it asks or say plainly why not; never work around it.
 - At a trust boundary (what an AI, user or plugin may do), list what is allowed, never what is forbidden.
 - On Windows, background processes start through one shared helper with `CREATE_NO_WINDOW`, so no console window
   pops up on Nelson's screen. Every tool and test removes its temp folders when it ends, failure included.
+- Automated browsers are Playwright's own headless shell, the newest on the disk, never the installed Chrome or Edge
+  (each fresh profile costs a failed Windows logon; ten lock his account). When the revision Playwright asks for is
+  missing, pass that shell as `executablePath`, as `app/tests/browser.ts` in Project Crochet does; do not switch to
+  `channel`. Hook: `browser_guard.py`.
+- Whatever you start, you end. A command that "was moved to the background" is still running: read what it waits for
+  and stop it, or it burns a core and memory all night (2026-12-24: some ten forgotten Pythons, very likely what filled the memory).
 
 ## Fixing bugs: root cause, from first principles
 

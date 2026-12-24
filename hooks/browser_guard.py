@@ -1,11 +1,14 @@
-"""PreToolUse hook (Bash, PowerShell): no automated Chrome or Edge that can lock Nelson out of Windows.
+"""PreToolUse hook (Bash, PowerShell), PostToolUse hook (Edit, Write): no automated Chrome or Edge that can lock Nelson
+out of Windows.
 
 Why: an installed Chrome or Edge started with a fresh profile asks Windows, some 40 seconds later, whether the account
 has a blank password, by logging on with an empty one. Windows counts a failed logon each time; ten within ten minutes
 lock his account for ten. It happened on 2026-11-01/02 (headless Edge) and 2026-12-24 (Playwright with
 `channel: "chrome"`, some 15 browsers in 8 minutes).
 
-Two nets:
+Three nets:
+0. Code that would open such a browser is sent back when an agent writes it, whatever file it is in. This is the one
+   place every launcher passes: net 1 cannot see one that is imported or started from another file.
 1. A command that would open such a browser is refused: named in the command itself, in a script it runs, in the npm
    script behind it, or in the Playwright config of its folder.
 2. Whatever slipped through is seen by its harm: when Windows has counted several failed logons in the last ten
@@ -153,11 +156,33 @@ def refusal(command: str, start: Path, count: int) -> str | None:
     return None
 
 
+def written(tool_input: dict[str, object]) -> str | None:
+    """What to tell the agent about the code it has just written, if that opens such a browser."""
+    path = str(tool_input.get("file_path") or "")
+    if not SCRIPT.search("x " + Path(path).name.replace(" ", "_")):
+        return None
+    edits = tool_input.get("edits")
+    parts = [tool_input, *(edits if isinstance(edits, list) else [])]
+    text = "\n".join(str(part.get(key) or "") for part in parts if isinstance(part, dict) for key in ("content", "new_string"))
+    if not (found := unprotected(text)):
+        return None
+    return (
+        f"~/.claude/hooks/browser_guard.py: the code just written to {path} may open an installed Chrome or Edge with a "
+        f"fresh profile (`{found}`). Each one makes Windows count a failed logon, and ten in ten minutes lock Nelson's "
+        f"account. Mend it now, before anything runs it. {HOW} If this is no launcher, or a fallback that comes after "
+        "the headless shell, say so in one line and go on."
+    )
+
+
 def main() -> None:
     if sys.platform != "win32":
         return
     try:
         data = json.loads(sys.stdin.buffer.read().decode("utf-8"))
+        if data.get("hook_event_name") == "PostToolUse":
+            if why := written(data.get("tool_input") or {}):
+                print(json.dumps({"decision": "block", "reason": why}))
+            return
         command = str((data.get("tool_input") or {}).get("command") or "")
         why = refusal(command, Path(data.get("cwd") or "."), recent(failed_logons(), time.time()))
     except (OSError, ValueError, AttributeError):

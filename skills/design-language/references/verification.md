@@ -5,8 +5,10 @@ from the code alone.
 
 ## 1. Shoot every changed screen at real size
 
-- Headless Edge or Chrome: `msedge --headless=new --disable-gpu --hide-scrollbars --virtual-time-budget=6000
-  --window-size=W,H --screenshot=out.png --user-data-dir=<unique dir> <url>`.
+- Playwright's own headless shell, the newest `%LOCALAPPDATA%/ms-playwright/chromium_headless_shell-*/
+  chrome-headless-shell-win64/chrome-headless-shell.exe`, with `--headless --disable-gpu --hide-scrollbars
+  --virtual-time-budget=6000 --window-size=W,H --screenshot=out.png --user-data-dir=<unique dir> <url>`. Never the
+  installed Chrome or Edge: each fresh profile costs a failed Windows logon, and ten lock his account (2026-12-24).
 - Shoot each target surface: phone 390x844 (plus 360 and 430 when layout is tight), desktop 1280/1440/1920 and a narrow
   window, TV 1920x1080 (and look at it scaled down to the visual angle from the sofa), poster at output size.
 - Run at most two headless browsers at once and retry missing shots; parallel runs come back blank or missing.

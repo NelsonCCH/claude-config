@@ -21,9 +21,12 @@ noreply address.
 - **Hooks** (`hooks/`): rules enforced by machine rather than by memory. `hooks.json` lists them; `install_hooks.py`
   merges that list into `~/.claude/settings.json` (on the PC `~/.claude/hooks` is a junction to `hooks/`; re-run
   `python hooks/install_hooks.py python` after changing `hooks.json`). `cloud-install.sh` does the same in the cloud.
-  - `no_heredoc_scripts.py`: blocks code fed to an interpreter through a heredoc.
+  - `no_heredoc_scripts.py`: blocks code fed to an interpreter through a heredoc, and a Python started with no program
+    (it spins for ever and fills the kernel memory). `install_hooks.py` also sets `PYTHON_BASIC_REPL=1`, which ends one
+    that slips through.
   - `browser_guard.py`: refuses automated Chrome or Edge with a fresh profile (each is a failed Windows logon, ten in
-    ten minutes lock his account), and any automated browser while failed logons are being counted.
+    ten minutes lock his account), any automated browser while failed logons are being counted, and sends back code that
+    would open one as soon as an agent writes it.
   - `edit_check.py`: after each edit, type-checks (projects set to strict) and lints (projects with ruff or eslint
     config) the edited file; templates in `skills/coding-discipline/templates/`.
   - `commit_check.py`: sends back a commit that weakens tests or checks without a `Test-change:` line.

@@ -1,4 +1,4 @@
-"""Merge this repo's shared hooks (hooks.json) into ~/.claude/settings.json.
+"""Merge this repo's shared hooks (hooks.json) and environment variables (ENV) into ~/.claude/settings.json.
 
 Usage: python install_hooks.py <python-command>     e.g. `python` on Nelson's PC, `python3` in cloud sessions.
 
@@ -12,6 +12,9 @@ import sys
 from pathlib import Path
 
 MANAGED = ".claude/hooks/"
+# Python 3.13+ started with no program and input from /dev/null spins for ever in its new prompt, and on Windows the
+# kernel then keeps about 4 GB an hour that only a restart frees (2026-12-24). The old prompt ends at once.
+ENV = {"PYTHON_BASIC_REPL": "1"}
 
 
 def main() -> None:
@@ -32,10 +35,11 @@ def main() -> None:
                 h["command"] = h["command"].replace("PYTHON", python_cmd, 1)
         hooks[event] = hooks.get(event, []) + groups
     settings["hooks"] = hooks
+    settings["env"] = (settings.get("env") or {}) | ENV
     settings_path.parent.mkdir(parents=True, exist_ok=True)
     settings_path.write_text(json.dumps(settings, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     count = sum(len(g["hooks"]) for groups in shared.values() for g in groups)
-    print(f"claude-config: installed {count} hooks into {settings_path}")
+    print(f"claude-config: installed {count} hooks and {len(ENV)} environment variable into {settings_path}")
 
 
 if __name__ == "__main__":

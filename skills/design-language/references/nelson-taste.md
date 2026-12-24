@@ -10,6 +10,9 @@ previously liked styles that had been given a header poster)
   mid-century); Chinese and Japanese heritage (blue-and-white porcelain, gongbi, ukiyo-e, shanshui); painterly storybook;
   tactile materials (wood and brass, paper); Hong Kong neon; calm geometric modernism.
 - **Passes on:** loud or chaotic styles, heavy gothic darkness, cold sterile minimalism.
+- **Native app look** (2026-12-22, the Sakewa app): chosen by eye over three illustrated and two flat clean versions, and
+  praised a day later for its texture, tabs and screens. It works through real photos, one accent and phone habits, so it
+  is not the "cold sterile minimalism" he passes on. See `native-app-look.md`.
 - **Ornament:** accent by default; full only for light geometric ornament.
 - **Motion:** wants it visible ("too subtle; I only notice it if I stare") but calm ("subtle but beautiful and smooth so
   the app feels alive but not too disturbing").

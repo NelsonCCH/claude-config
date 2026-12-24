@@ -106,7 +106,7 @@ def folders(command: str, start: Path) -> list[Path]:
 
 
 def behind(command: str, start: Path) -> dict[str, str]:
-    """What the command runs: itself, npm scripts by name, script files, and the Playwright configs of its folder."""
+    """What the command runs: itself, npm scripts by name, script files, the Playwright configs and pytest's conftests."""
     texts, places = {"the command": command}, folders(command, start)
     wanted = command
     for name in re.findall(r"\b(?:npm|pnpm|yarn)\s+(?:--prefix\s+\S+\s+)?(?:run\s+)?([\w:-]+)", command):
@@ -122,6 +122,8 @@ def behind(command: str, start: Path) -> dict[str, str]:
         found = [place / re.sub(r"^/([a-zA-Z])/", r"\1:/", name) for name in files]
         if re.search(r"playwright\s+test", wanted):
             found += place.glob("playwright*.config.*")
+        if re.search(r"\bpytest\b", wanted):  # a browser for all tests is opened there, once in every worker
+            found += [place / "conftest.py", *place.glob("test*/conftest.py"), *place.glob("test*/*/conftest.py")]
         for file in found:
             if file.is_file() and file.stat().st_size < 400_000:
                 texts[file.as_posix()] = file.read_text(encoding="utf-8", errors="replace")

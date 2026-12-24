@@ -1,0 +1,178 @@
+"""PreToolUse hook (Bash, PowerShell): no automated Chrome or Edge that can lock Nelson out of Windows.
+
+Why: an installed Chrome or Edge started with a fresh profile asks Windows, some 40 seconds later, whether the account
+has a blank password, by logging on with an empty one. Windows counts a failed logon each time; ten within ten minutes
+lock his account for ten. It happened on 2026-11-01/02 (headless Edge) and 2026-12-24 (Playwright with
+`channel: "chrome"`, some 15 browsers in 8 minutes).
+
+Two nets:
+1. A command that would open such a browser is refused: named in the command itself, in a script it runs, in the npm
+   script behind it, or in the Playwright config of its folder.
+2. Whatever slipped through is seen by its harm: when Windows has counted several failed logons in the last ten
+   minutes, every command that may open a browser is refused until they have run out.
+Playwright's own headless shell holds no such code (no LogonUser in the file), so it needs no protection.
+"""
+
+import ctypes
+import json
+import re
+import sys
+import tempfile
+import time
+from pathlib import Path
+
+ENOUGH = 4  # failed logons; Windows locks at 10, and browsers already running may still add theirs
+WINDOW = 600  # seconds in which Windows adds them up
+STATE = Path(tempfile.gettempdir()) / "claude-failed-logons.json"
+
+INSTALLED = r"(?:chrome|msedge)\.exe"
+DRIVEN = r"--headless|--remote-debugging|--screenshot|--print-to-pdf|--dump-dom|--user-data-dir"
+CHANNEL = re.compile(r"""channel["']?\s*[:=]\s*["'](?:chrome|msedge)[\w-]*["']|--channel[= ](?:chrome|msedge)""")
+WINDOWED = re.compile(r"headless[\"']?\s*[:=]\s*(?:false|False)\b|playwright[^|;&\n]*\s--headed\b")
+SAFE = "os_password_blank"
+MAY_OPEN = re.compile(r"playwright|chrom(?:e|ium)|msedge|puppeteer|selenium|--headless", re.I)
+SCRIPT = re.compile(r"""[^\s"'=;&|()]+\.(?:ts|tsx|mts|mjs|cjs|js|py|ps1|sh|cmd|bat)\b""")
+QUOTED = re.compile(r"""["']([^"'\n]+\.(?:ts|tsx|mts|mjs|cjs|js|py|ps1|sh|cmd|bat))["']""")
+READS = re.compile(r"^\s*(?:grep|rg|cat|sed|head|tail|ls|git|wc|awk|echo|find|diff|Get-Content|Select-String)\b")
+
+HOW = (
+    "How to do it instead: (a) Playwright: leave out `channel` and stay headless, then it uses its own "
+    "chromium-headless-shell, which cannot do this; if its exact revision is not on the disk, pass as `executablePath` "
+    "the newest %LOCALAPPDATA%/ms-playwright/chromium_headless_shell-*/chrome-headless-shell-win64/"
+    "chrome-headless-shell.exe. (b) A direct `--headless` call (screenshot, PDF): call that same file instead of "
+    "chrome.exe or msedge.exe. (c) Only if the installed Chrome or Edge itself is needed: a `--user-data-dir` of its "
+    "own whose file `Local State` was first written as {\"password_manager\": {\"os_password_blank\": false, "
+    "\"os_password_last_changed\": \"9223372036854775807\"}}. Do not work around this check."
+)
+
+
+class UserInfo3(ctypes.Structure):
+    _text, _number = ctypes.c_wchar_p, ctypes.c_ulong
+    _fields_ = [
+        *((name, ctypes.c_wchar_p) for name in ("name", "password")),
+        *((name, ctypes.c_ulong) for name in ("password_age", "priv")),
+        *((name, ctypes.c_wchar_p) for name in ("home_dir", "comment")),
+        ("flags", ctypes.c_ulong),
+        ("script_path", ctypes.c_wchar_p),
+        ("auth_flags", ctypes.c_ulong),
+        *((name, ctypes.c_wchar_p) for name in ("full_name", "usr_comment", "parms", "workstations")),
+        *((name, ctypes.c_ulong) for name in ("last_logon", "last_logoff", "acct_expires", "max_storage", "units")),
+        ("logon_hours", ctypes.c_void_p),
+        ("bad_pw_count", ctypes.c_ulong),
+    ]
+
+
+def failed_logons() -> int:
+    """As Windows has them for this account. Reading it changes nothing and needs no rights."""
+    import getpass
+
+    net, found = ctypes.WinDLL("netapi32"), ctypes.POINTER(UserInfo3)()
+    if net.NetUserGetInfo(None, getpass.getuser(), 3, ctypes.byref(found)):
+        return 0
+    count = int(found.contents.bad_pw_count)
+    net.NetApiBufferFree(found)
+    return count
+
+
+def recent(count: int, now: float) -> int:
+    """The count, or 0 if it has stood unchanged for longer than the window: Windows leaves an old count standing."""
+    try:
+        known = json.loads(STATE.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        known = {}
+    if known.get("count") != count:
+        known = {"count": count, "since": now}
+        STATE.write_text(json.dumps(known), encoding="utf-8")
+    return count if now - known["since"] < WINDOW else 0
+
+
+def unprotected(text: str) -> str | None:
+    if SAFE in text:
+        return None
+    if found := CHANNEL.search(text) or WINDOWED.search(text):
+        return found.group(0)
+    if (found := re.search(INSTALLED, text)) and re.search(DRIVEN, text):
+        return found.group(0) + " driven by a program"
+    return None
+
+
+def folders(command: str, start: Path) -> list[Path]:
+    """Where the command may be running: the session's folder and every folder it changes to."""
+    at = [start]
+    for target in re.findall(r"""(?:\bcd|Set-Location|--prefix|-C)\s+["']?([^"';&|\n]+?)["']?\s*(?:&&|;|\||\n|$|\s-)""", command):
+        place = Path(re.sub(r"^/([a-zA-Z])/", r"\1:/", target.strip()))
+        at.append(place if place.is_absolute() else at[-1] / place)
+    return [folder for folder in at if folder.is_dir()]
+
+
+def behind(command: str, start: Path) -> dict[str, str]:
+    """What the command runs: itself, npm scripts by name, script files, and the Playwright configs of its folder."""
+    texts, places = {"the command": command}, folders(command, start)
+    wanted = command
+    for name in re.findall(r"\b(?:npm|pnpm|yarn)\s+(?:--prefix\s+\S+\s+)?(?:run\s+)?([\w:-]+)", command):
+        for place in places:
+            try:
+                script = json.loads((place / "package.json").read_text(encoding="utf-8"))["scripts"][name]
+            except (OSError, ValueError, KeyError):
+                continue
+            texts[f"npm script {name}"] = str(script)
+            wanted += "\n" + str(script)
+    files = {*SCRIPT.findall(wanted), *QUOTED.findall(wanted)}
+    for place in places:
+        found = [place / re.sub(r"^/([a-zA-Z])/", r"\1:/", name) for name in files]
+        if re.search(r"playwright\s+test", wanted):
+            found += place.glob("playwright*.config.*")
+        for file in found:
+            if file.is_file() and file.stat().st_size < 400_000:
+                texts[file.as_posix()] = file.read_text(encoding="utf-8", errors="replace")
+    return texts
+
+
+def refusal(command: str, start: Path, count: int) -> str | None:
+    parts = [part for part in re.split(r"&&|\|\||;|\n", command) if not READS.match(part)]
+    running = "\n".join(part for part in parts if part.strip())
+    if not running:
+        return None
+    texts = behind(running, start)
+    for name, text in texts.items():
+        if found := unprotected(text):
+            return (
+                f"Blocked by ~/.claude/hooks/browser_guard.py: {name} opens an installed Chrome or Edge with a fresh "
+                f"profile (`{found}`). Each one makes Windows count a failed logon, and ten in ten minutes lock "
+                f"Nelson's account (it happened on 2026-11-01, 11-02 and 12-24). {HOW}"
+            )
+    if count >= ENOUGH and any(MAY_OPEN.search(text) for text in texts.values()):
+        return (
+            f"Blocked by ~/.claude/hooks/browser_guard.py: Windows has counted {count} failed logons for Nelson's "
+            f"account within ten minutes and locks it at 10. A browser opened by a program is the usual cause. Open "
+            f"none until they have run out (ten minutes without a new one), find the launcher that does it, and mend "
+            f"it. {HOW}"
+        )
+    return None
+
+
+def main() -> None:
+    if sys.platform != "win32":
+        return
+    try:
+        data = json.loads(sys.stdin.buffer.read().decode("utf-8"))
+        command = str((data.get("tool_input") or {}).get("command") or "")
+        why = refusal(command, Path(data.get("cwd") or "."), recent(failed_logons(), time.time()))
+    except (OSError, ValueError, AttributeError):
+        return
+    if why:
+        print(
+            json.dumps(
+                {
+                    "hookSpecificOutput": {
+                        "hookEventName": "PreToolUse",
+                        "permissionDecision": "deny",
+                        "permissionDecisionReason": why,
+                    }
+                }
+            )
+        )
+
+
+if __name__ == "__main__":
+    main()

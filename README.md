@@ -22,6 +22,8 @@ noreply address.
   merges that list into `~/.claude/settings.json` (on the PC `~/.claude/hooks` is a junction to `hooks/`; re-run
   `python hooks/install_hooks.py python` after changing `hooks.json`). `cloud-install.sh` does the same in the cloud.
   - `no_heredoc_scripts.py`: blocks code fed to an interpreter through a heredoc.
+  - `browser_guard.py`: refuses automated Chrome or Edge with a fresh profile (each is a failed Windows logon, ten in
+    ten minutes lock his account), and any automated browser while failed logons are being counted.
   - `edit_check.py`: after each edit, type-checks (projects set to strict) and lints (projects with ruff or eslint
     config) the edited file; templates in `skills/coding-discipline/templates/`.
   - `commit_check.py`: sends back a commit that weakens tests or checks without a `Test-change:` line.

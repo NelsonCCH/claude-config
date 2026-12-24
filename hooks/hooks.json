@@ -9,6 +9,10 @@
     {
       "matcher": "Bash|PowerShell",
       "hooks": [{"type": "command", "command": "PYTHON \"$HOME/.claude/hooks/no_heredoc_scripts.py\"", "shell": "bash", "timeout": 10}]
+    },
+    {
+      "matcher": "Bash|PowerShell",
+      "hooks": [{"type": "command", "command": "PYTHON \"$HOME/.claude/hooks/browser_guard.py\"", "shell": "bash", "timeout": 10}]
     }
   ],
   "PostToolUse": [

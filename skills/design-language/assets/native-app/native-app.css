@@ -37,6 +37,7 @@
   box-sizing: border-box;
   -webkit-tap-highlight-color: transparent;
 }
+[hidden] { display: none !important; } /* the parts below set display, which would beat the attribute */
 html {
   background: var(--bg);
   -webkit-text-size-adjust: 100%;
@@ -122,7 +123,7 @@ button:active, a:active { opacity: 0.6; }
 .tabbar svg, .icon { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 
 /* Bottom sheet, on <dialog> */
-.sheet { width: 100%; max-width: 560px; max-height: 92dvh; margin: auto auto 0; padding: 20px 20px var(--bottom); border: 0; border-radius: 32px 32px 0 0; background: var(--surface); color: inherit; }
+.sheet { width: 100%; max-width: 560px; max-height: 92dvh; margin: auto auto 0; padding: 0; border: 0; border-radius: 32px 32px 0 0; background: var(--surface); color: inherit; }
 .sheet, .sheet::backdrop { transition: transform var(--move) cubic-bezier(0.2, 0.8, 0.2, 1), background var(--move), overlay var(--move) allow-discrete, display var(--move) allow-discrete; }
 .sheet:not([open]) { transform: translateY(100%); }
 .sheet::backdrop { background: rgba(0, 0, 0, 0); }
@@ -131,6 +132,8 @@ button:active, a:active { opacity: 0.6; }
   .sheet[open] { transform: translateY(100%); }
   .sheet[open]::backdrop { background: rgba(0, 0, 0, 0); }
 }
+.sheet-body { padding: 20px 20px var(--bottom); } /* the dialog has no padding, so a press on the dialog itself is a press outside */
+.sheet .chips button:not([aria-pressed="true"]) { background: var(--track); }
 .sheet-head { display: flex; align-items: center; justify-content: space-between; }
 .sheet-head h2 { font-size: 22px; }
 .field { display: flex; align-items: center; gap: 14px; min-height: 52px; margin-top: 12px; padding: 0 16px; border-radius: 16px; background: var(--bg); }
@@ -145,5 +148,8 @@ button:active, a:active { opacity: 0.6; }
   .tabbar a { flex-direction: row; justify-content: flex-start; gap: 12px; height: 48px; padding: 0 14px; border-radius: 14px; font-size: 16px; }
   .tabbar [aria-current="page"] { background: var(--track); }
   .columns { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 0 24px; align-items: start; }
-  .sheet { margin: auto; border-radius: 28px; padding-bottom: 24px; }
+  .sheet { margin: auto; border-radius: 28px; }
+  .sheet-body { padding-bottom: 24px; }
+  .actionbar { left: 232px; padding: 12px 32px; }
+  .actionbar .button-main { flex: 0 1 420px; }
 }

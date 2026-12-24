@@ -70,7 +70,7 @@
       <a href="#me"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.5" r="3.7" /><path d="M4.8 20c.8-3.7 3.6-5.5 7.2-5.5s6.4 1.8 7.2 5.5" /></svg>我</a>
     </nav>
 
-    <dialog class="sheet" id="sheet" aria-labelledby="sheet-title">
+    <dialog class="sheet" id="sheet" aria-labelledby="sheet-title"><div class="sheet-body">
       <div class="sheet-head">
         <h2 id="sheet-title">記錄一段路</h2>
         <button class="round" id="close" aria-label="關閉"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7 7 17" /></svg></button>
@@ -78,7 +78,7 @@
       <label class="field"><span>名稱</span><input value="放工走路回家" /></label>
       <label class="field"><span>時間（分）</span><input inputmode="numeric" value="35" /></label>
       <button class="button button-main" style="width: 100%; margin-top: 16px" id="save">儲存</button>
-    </dialog>
+    </div></dialog>
 
     <script>
       const pages = [...document.querySelectorAll("main")];

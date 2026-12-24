@@ -105,6 +105,11 @@ prevents in business terms ("stops a mark being counted twice").
     telling Nelson something is done, before a push, merge or handover, and after any change to shared foundations
     (data schema, configuration, shared fixtures, a module most code depends on). Run it in the background and keep
     working; a failure found there is traced back through the small commits and fixed.
+  - *Several agents in parallel clones or worktrees:* only the one that merges runs the whole suite and any full
+    rebuild, once per merge. The others run what their change reaches, merge main only when asked, and say in the
+    hand-back what they did not run. Put this in their briefs: each agent alone looks reasonable, together they jam the
+    machine (2026-12-24: five clones ran one suite at once, each worker got a fifth of a core, and the PC's security
+    scanner, whose load follows process starts and opened files, took 9 of 24 cores).
   - *Budgets are soft.* Going over is allowed when a test truly needs the time, never silent: when a run is over its
     aim, list its slowest tests and for each either make it cheaper (share expensive setup, test the logic without
     starting processes, fold examples into one property test, delete what another test already covers) or keep it

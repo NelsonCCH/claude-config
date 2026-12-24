@@ -41,7 +41,7 @@ below, and update this skill when something has moved.
   no remote. On Windows scheduled tasks, check the exit code explicitly (see pitfalls).
 - **Before deploying anything with user data** (chakei's release steps): note the current version id, back up D1
   before a migration, smoke-test the live site after deploy, know the rollback command (`wrangler rollback`). D1 Time
-  Travel can restore the last 30 days.
+  Travel can restore the last 7 days (30 on the paid plan).
 - **Secrets:** `wrangler secret put` (or the dashboard, then redeploy); locally in gitignored `.dev.vars`. Never in
   `vars` or the repo. Build steps that might bake a key into `dist/` must fail if one is found.
 

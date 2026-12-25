@@ -49,8 +49,8 @@ def run_claude(prompt: str, model: str = "sonnet", effort: str = "medium",
 ## Flag reference
 - `--print` — non-interactive, prompt from stdin → response on stdout
 - `--output-format json` — emits `{result, usage, total_cost_usd, is_error, num_turns, ...}`; always prefer over `text` so you get token counts
-- `--model` — use the **family aliases** `sonnet` (default), `haiku` (fast/cheap), `opus` (deepest). They resolve to the newest model of each family, so scripts follow new releases without edits (his call, 2026-09-22: "just go with the latest one"). Never pin a dated ID like `claude-sonnet-4-6` in automation. Aliases work for the CLI only; the API path needs a real ID, so look it up at build time rather than copying one from memory
-- `--effort low|medium|high|max` — reasoning depth
+- `--model` — use the **family aliases** `sonnet` (default), `haiku` (fast/cheap), `opus` (deepest). They resolve to the newest model of each family, so scripts follow new releases without edits (his call, 2026-09-22: "just go with the latest one"). Never pin a dated ID like `claude-sonnet-4-6` in automation. Aliases work for the CLI only; the API path needs a real ID, so look it up at build time rather than copying one from memory. An alias means the newest model **the installed CLI knows**: on 2026-12-25 a CLI seven weeks old still ran Opus 5.5 as `opus`, and three trials were lost before anyone looked. Record the model of every run (`modelUsage` in the JSON) and run `claude update` when it is not the newest
+- `--effort low|medium|high|xhigh|max` — reasoning depth
 - `--max-turns N` — cap agentic tool turns (1 = single-shot, 0 = unlimited)
 - `--allowedTools Read,Write,Bash,WebSearch,...` — pre-approve tools for non-interactive runs
 - `--no-session-persistence` — don't write to `~/.claude/sessions/` (cleaner for automation)

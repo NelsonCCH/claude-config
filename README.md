@@ -42,3 +42,7 @@ noreply address.
 - **Not here:** `game-design` stays in the private repo `Game Design Library` (built from design books; kept out of a
   public repo), so cloud sessions do not have it.
 - Spend logs (`spend_log.jsonl`) written by `ask-chatgpt` and `image-gen` are git-ignored and stay on the PC.
+- **Remote Control before sign-in** (`remote-control/`): `service.ps1` keeps `claude remote-control` running and
+  `install.ps1` (once, as administrator) makes it a boot task on the PC, so it can be reached from the phone after a
+  restart with nobody at it. Tried by hand on 2026-12-24 beside the desktop app; not installed yet, and not tried under
+  the boot task's own logon or after a real restart. Logs: `~/.claude/remote-control/`.
